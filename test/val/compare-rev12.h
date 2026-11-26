@@ -11,10 +11,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TEST_NAME  "compare-rev12"
-
-#include "compare-rev.h"
-
 static int stat_i_m32768 = -32767-1;
 static int stat_i_m32767 = -32767;
 static int stat_i_m257 = -257;

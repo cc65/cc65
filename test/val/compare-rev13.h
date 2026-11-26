@@ -1,5 +1,5 @@
 /* Exercise compare operator edge cases in forward and reverse forms;
-**   signed char: autos, usigned statics.
+**   signed char: autos, unsigned statics.
 ** Note: will cause some compiler warnings:
 ** -- Result of comparison is constant
 ** 
@@ -12,10 +12,6 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-
-#define TEST_NAME  "compare-rev13"
-
-#include "compare-rev.h"
 
 static unsigned stat_u_0 = 0U;
 static unsigned stat_u_1 = 1U;

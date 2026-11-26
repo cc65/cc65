@@ -14,10 +14,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TEST_NAME  "compare-rev11"
-
-#include "compare-rev.h"
-
 /* Compared values are signed int literals */
 #define N129    -129
 #define N128    -128

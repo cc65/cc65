@@ -1,12 +1,14 @@
 /* Exercise compare operator cases in forward and reverse forms.
-** Common test framework and macros.
-** 
+** Common test framework and macros for branch context.
+**
 ** License: Public Domain
 **
 ** This software is provided 'as-is', without any express or implied warranty.
 ** In no event will the authors be held liable for any damages arising from
 ** the use of this software.
 */
+
+#include <stdio.h>
 
 /* Total failures */
 static unsigned failures = 0;

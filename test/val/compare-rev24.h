@@ -13,10 +13,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TEST_NAME  "compare-rev24"
-
-#include "compare-rev.h"
-
 /* The indexes of compared values are kept the same across different types */
 static int stat_i[16] = {
     -32767-1, -32767, -257, -256, -255, -1, 0, 1, 255, 256, 257, 32766, 32767, 0, 0, 0

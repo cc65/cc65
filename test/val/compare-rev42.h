@@ -13,10 +13,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TEST_NAME  "compare-rev42"
-
-#include "compare-rev.h"
-
 static int stat_i_m1 = -1;
 static int stat_i_0 = 0;
 static int stat_i_1 = 1;

@@ -11,10 +11,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TEST_NAME  "compare-rev43"
-
-#include "compare-rev.h"
-
 static unsigned stat_u_0 = 0U;
 static unsigned stat_u_1 = 1U;
 static unsigned stat_u_255 = 255U;

@@ -1,8 +1,5 @@
 /* Exercise compare operator edge cases in forward and reverse forms;
-**   signed int: literals, autos.
-** Note: will cause many compiler warnings:
-** -- Result of comparison is always (true|false)
-** -- Unreachable code
+**   signed int: autos, signed statics.
 ** 
 ** License: Public Domain
 **
@@ -14,26 +11,35 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define TEST_NAME  "compare-rev31"
+static int stat_i_m32768 = -32767-1;
+static int stat_i_m32767 = -32767;
+static int stat_i_m257 = -257;
+static int stat_i_m256 = -256;
+static int stat_i_m255 = -255;
+static int stat_i_m1 = -1;
+static int stat_i_0 = 0;
+static int stat_i_1 = 1;
+static int stat_i_255 = 255;
+static int stat_i_256 = 256;
+static int stat_i_257 = 257;
+static int stat_i_32767 = 32767;
 
-#include "compare-rev.h"
+/* Compared values are signed int statics */
+#define N32768  stat_i_m32768
+#define N32767  stat_i_m32767
+#define N257    stat_i_m257
+#define N256    stat_i_m256
+#define N255    stat_i_m255
+#define N1      stat_i_m1
+#define ZERO    stat_i_0
+#define P1      stat_i_1
+#define P255    stat_i_255
+#define P256    stat_i_256
+#define P257    stat_i_257
+#define P32767  stat_i_32767
 
-/* Compared values are signed int literals */
-#define N32768  -32767-1
-#define N32767  -32767
-#define N257    -257
-#define N256    -256
-#define N255    -255
-#define N1      -1
-#define ZERO    0
-#define P1      1
-#define P255    255
-#define P256    256
-#define P257    257
-#define P32767  32767
-
-/* signed int to signed literal compares */
-static void sint_loc_to_slit_11(void)
+/* signed int to signed int statics compares */
+static void sint_loc_to_sstat_11(void)
 {
     signed int v;
 
@@ -54,7 +60,7 @@ static void sint_loc_to_slit_11(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_13(void)
+static void sint_loc_to_sstat_13(void)
 {
     signed int v;
 
@@ -75,7 +81,7 @@ static void sint_loc_to_slit_13(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_15(void)
+static void sint_loc_to_sstat_15(void)
 {
     signed int v;
 
@@ -96,7 +102,7 @@ static void sint_loc_to_slit_15(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_17(void)
+static void sint_loc_to_sstat_17(void)
 {
     signed int v;
 
@@ -117,7 +123,7 @@ static void sint_loc_to_slit_17(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_19(void)
+static void sint_loc_to_sstat_19(void)
 {
     signed int v;
 
@@ -138,7 +144,7 @@ static void sint_loc_to_slit_19(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_1B(void)
+static void sint_loc_to_sstat_1B(void)
 {
     signed int v;
 
@@ -159,7 +165,7 @@ static void sint_loc_to_slit_1B(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_1D(void)
+static void sint_loc_to_sstat_1D(void)
 {
     signed int v;
 
@@ -180,7 +186,7 @@ static void sint_loc_to_slit_1D(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_1F(void)
+static void sint_loc_to_sstat_1F(void)
 {
     signed int v;
 
@@ -201,7 +207,7 @@ static void sint_loc_to_slit_1F(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_21(void)
+static void sint_loc_to_sstat_21(void)
 {
     signed int v;
 
@@ -222,7 +228,7 @@ static void sint_loc_to_slit_21(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_23(void)
+static void sint_loc_to_sstat_23(void)
 {
     signed int v;
 
@@ -243,7 +249,7 @@ static void sint_loc_to_slit_23(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_25(void)
+static void sint_loc_to_sstat_25(void)
 {
     signed int v;
 
@@ -264,7 +270,7 @@ static void sint_loc_to_slit_25(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_27(void)
+static void sint_loc_to_sstat_27(void)
 {
     signed int v;
 
@@ -285,7 +291,7 @@ static void sint_loc_to_slit_27(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_29(void)
+static void sint_loc_to_sstat_29(void)
 {
     signed int v;
 
@@ -306,7 +312,7 @@ static void sint_loc_to_slit_29(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_2B(void)
+static void sint_loc_to_sstat_2B(void)
 {
     signed int v;
 
@@ -327,7 +333,7 @@ static void sint_loc_to_slit_2B(void)
     MUST_BE_LESS_THAN(v, P32767);
 }
 
-static void sint_loc_to_slit_2D(void)
+static void sint_loc_to_sstat_2D(void)
 {
     signed int v;
 
@@ -352,21 +358,21 @@ int main(void)
 {
     marker = 0x01;
 
-    sint_loc_to_slit_11();
-    sint_loc_to_slit_13();
-    sint_loc_to_slit_15();
-    sint_loc_to_slit_17();
-    sint_loc_to_slit_19();
-    sint_loc_to_slit_1B();
-    sint_loc_to_slit_1D();
-    sint_loc_to_slit_1F();
-    sint_loc_to_slit_21();
-    sint_loc_to_slit_23();
-    sint_loc_to_slit_25();
-    sint_loc_to_slit_27();
-    sint_loc_to_slit_29();
-    sint_loc_to_slit_2B();
-    sint_loc_to_slit_2D();
+    sint_loc_to_sstat_11();
+    sint_loc_to_sstat_13();
+    sint_loc_to_sstat_15();
+    sint_loc_to_sstat_17();
+    sint_loc_to_sstat_19();
+    sint_loc_to_sstat_1B();
+    sint_loc_to_sstat_1D();
+    sint_loc_to_sstat_1F();
+    sint_loc_to_sstat_21();
+    sint_loc_to_sstat_23();
+    sint_loc_to_sstat_25();
+    sint_loc_to_sstat_27();
+    sint_loc_to_sstat_29();
+    sint_loc_to_sstat_2B();
+    sint_loc_to_sstat_2D();
 
     printf(TEST_NAME " failures: %d\n", failures);
 

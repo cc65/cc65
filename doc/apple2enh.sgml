@@ -492,6 +492,16 @@ The names in the parentheses denote the symbols to be used for static linking of
   Supports up to two standard analog joysticks connected to the game port of
   the enhanced&nbsp;Apple&nbsp;//e.
 
+  <tag><tt/a2e.nespad.joy (a2e_nespad_joy)/</tag> 
+  Driver for up to two NES/SNES gamepads connected to the game port of the
+  Apple&nbsp;&rsqb;&lsqb;. Reads the button states from the 4021 shift 
+  registers like a standard joystick. The controller is accessed like the 
+  described in <url url="https://github.com/misterblack1/a2nespad">a2nespa
+ 
+  Note that the Apple&nbsp;//c does not provide the game port annunciator 
+  lines needed for latching, so this driver cannot be used on that machine
+  Select/Start are ignored at all. 
+ 
 </descrip><p>
 
 

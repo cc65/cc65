@@ -75,6 +75,44 @@ NEO_CON_SETCOLOR     = 15       ; Params[0] = ink, Params[1] = paper
 NEO_CON_GETCOLOR     = 18       ; Params[0] = ink, Params[1] = paper
 NEO_CON_CURSORVIS    = 19
 
+; Group 3: File I/O. Names are length-prefixed strings.
+NEO_FIO_OPEN         = 4        ; P0 = channel, P1,2 = name, P3 = mode
+NEO_FIO_CLOSE        = 5        ; P0 = channel ($FF = all)
+NEO_FIO_SEEK         = 6        ; P0 = channel, P1..4 = position
+NEO_FIO_TELL         = 7        ; P0 = channel -> P1..4 = position
+NEO_FIO_READ         = 8        ; P0 = channel, P1,2 = addr, P3,4 = count
+NEO_FIO_WRITE        = 9        ; P0 = channel, P1,2 = addr, P3,4 = count
+NEO_FIO_SIZE         = 10       ; P0 = channel -> P1..4 = size
+NEO_FIO_RENAME       = 12       ; P0,1 = old name, P2,3 = new name
+NEO_FIO_DELETE       = 13       ; P0,1 = name
+NEO_FIO_STAT         = 16       ; P0,1 = name -> P0..3 = size, P4 = attr
+
+NEO_FIO_CHANNELS     = 8        ; Number of file channels
+
+; Open modes
+NEO_FIOMODE_RDONLY   = 0
+NEO_FIOMODE_WRONLY   = 1        ; File must exist
+NEO_FIOMODE_RDWR     = 2        ; File must exist
+NEO_FIOMODE_CREATE   = 3        ; Read/write, created or truncated
+
+; File I/O error codes (in NEO_ERROR)
+NEO_FIOERR_UNKNOWN        = $01
+NEO_FIOERR_EOF            = $02
+NEO_FIOERR_UNIMPLEMENTED  = $03
+NEO_FIOERR_NO_FILE        = $11
+NEO_FIOERR_NO_PATH        = $12
+NEO_FIOERR_INVALID_DRIVE  = $13
+NEO_FIOERR_INVALID_NAME   = $14
+NEO_FIOERR_INVALID_PARAM  = $15
+NEO_FIOERR_DENIED         = $21
+NEO_FIOERR_EXIST          = $22
+NEO_FIOERR_INVALID_OBJECT = $23
+NEO_FIOERR_WRITE_PROTECT  = $24
+NEO_FIOERR_LOCKED         = $25
+NEO_FIOERR_NOT_READY      = $33
+NEO_FIOERR_NOT_ENOUGH_CORE = $43
+NEO_FIOERR_TOO_MANY_FILES = $44
+
 ; ---------------------------------------------------------------------------
 ; Console control codes
 

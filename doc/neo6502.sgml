@@ -94,9 +94,8 @@ In assembly, the <tt/neo_wait/ and <tt/neo_call/ macros do the same.
 <sect>Limitations<p>
 
 <itemize>
-<item>All file descriptors read from the keyboard and write to the console.
-      File I/O through the firmware's group 3 API is not supported yet, so
-      <tt/fopen()/ and <tt/open()/ fail to link.
+<item>Directory functions (<tt/opendir()/, <tt/mkdir()/, <tt/chdir()/, ...)
+      are not supported yet.
 <item>There are no TGI, joystick, mouse, or serial drivers yet.
 <item>The console font has no graphic characters, so the conio line drawing
       constants (<tt/CH_HLINE/, <tt/CH_ULCORNER/, ...) are plain ASCII.
@@ -113,6 +112,29 @@ The Neo6502 console has no plain carriage return: code 13 moves to the start
 of the next line, and code 10 moves down a line. <tt/write()/ and
 <tt/cputc()/ send <tt/'\n'/ as code 13; <tt/cputc('\r')/ moves the cursor
 to column 0 of the current line.
+
+<sect1>Files<p>
+
+File I/O uses the firmware's File I/O API (group 3) on the storage device,
+a USB drive on the Neo6502 or the <tt/storage/ directory in the emulator.
+<tt/open()/, <tt/read()/, <tt/write()/, <tt/lseek()/, <tt/close()/,
+<tt/remove()/ and <tt/rename()/ are supported, and so are the stdio
+functions built on them (<tt/fopen()/, <tt/fgets()/, <tt/fseek()/, ...).
+
+<itemize>
+<item>File descriptors 0, 1 and 2 are the console. Reading them reads a line
+      from the keyboard, with echo and Backspace.
+<item>Up to 8 files can be open at the same time, using firmware channels
+      0-7 as file descriptors 3-10. A ninth <tt/open()/ fails with
+      <tt/EMFILE/.
+<item>Files left open are closed when the program exits, so their data is
+      written. Files left open by an earlier program are closed at startup.
+<item>File names can be up to 255 characters long, and may include a path.
+<item><tt/O_APPEND/ moves to the end of the file before every write.
+<item><tt/remove()/ also deletes empty directories.
+<item><tt/_oserror/ holds the firmware's error code, and <tt/errno/ the
+      matching C error.
+</itemize>
 
 <sect1>Clock<p>
 

@@ -116,6 +116,31 @@ struct __neo6502 {
 #define NEO_CON_GETCOLOR        18
 #define NEO_CON_CURSORVIS       19
 
+/* Group 3: File I/O (file names are length-prefixed strings) */
+#define NEO_FIO_DIRECTORY       1
+#define NEO_FIO_LOADFILE        2
+#define NEO_FIO_STOREFILE       3
+#define NEO_FIO_OPEN            4
+#define NEO_FIO_CLOSE           5
+#define NEO_FIO_SEEK            6
+#define NEO_FIO_TELL            7
+#define NEO_FIO_READ            8
+#define NEO_FIO_WRITE           9
+#define NEO_FIO_SIZE            10
+#define NEO_FIO_SETSIZE         11
+#define NEO_FIO_RENAME          12
+#define NEO_FIO_DELETE          13
+#define NEO_FIO_MKDIR           14
+#define NEO_FIO_CHDIR           15
+#define NEO_FIO_STAT            16
+#define NEO_FIO_OPENDIR         17
+#define NEO_FIO_READDIR         18
+#define NEO_FIO_CLOSEDIR        19
+#define NEO_FIO_COPY            20
+#define NEO_FIO_SETATTR         21
+#define NEO_FIO_EOF             22
+#define NEO_FIO_GETCWD          23
+
 /* Group 7: Controller */
 #define NEO_CTL_READDEFAULT     1
 #define NEO_CTL_COUNT           2

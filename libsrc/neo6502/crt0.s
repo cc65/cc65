@@ -37,6 +37,7 @@ clearbss        :=      zerobss
 ; Back from main() (this is also the _exit entry)
 
 _exit:  jsr     donelib                 ; Run destructors
+        jsr     closeall
 
 ; Reload NeoBASIC and cold start it, as the kernel does at power on
 
@@ -64,4 +65,20 @@ init:   lda     #<(__MAIN_START__ + __MAIN_SIZE__ + __STACKSIZE__)
         neo_wait
         neo_call NEO_GROUP_CONSOLE, NEO_CON_CLEARSCREEN
 
+; Close any files a previous program left open, so all channels are free
+
+        jsr     closeall
         jmp     initlib
+
+; ------------------------------------------------------------------------
+
+.code
+
+; Close all file channels
+
+closeall:
+        neo_wait
+        lda     #$FF
+        sta     NEO_PARAMETERS
+        neo_call NEO_GROUP_FILEIO, NEO_FIO_CLOSE
+        rts

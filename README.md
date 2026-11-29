@@ -62,6 +62,7 @@ enhanced by James E. Hendrix.
 ### Core team members
 
 * [Christian Groessler](https://github.com/groessler): Atari, Atari5200, and CreatiVision library Maintainer
+* [Colin Leroy-Mira](https://github.com/colinleroy): Apple II library Maintainer
 * [dqh](https://github.com/dqh-au): GHA help
 * [Greg King](https://github.com/greg-king5): all around hackery
 * [groepaz](https://github.com/mrdudz): CBM library, Project Maintainer

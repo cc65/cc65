@@ -3,6 +3,7 @@
 **   Branch context
 ** Note: will cause many compiler warnings:
 ** -- Result of comparison is always (true|false)
+** -- Condition is (never|always) true
 ** -- Unreachable code
 */
 

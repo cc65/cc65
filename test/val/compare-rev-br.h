@@ -56,6 +56,17 @@ static unsigned marker = 0;
     OP_MUST_FAIL((v1) >= (v2)); \
     OP_MUST_FAIL((v2) <= (v1))
 
+#define TEST_NOT_RUN()  \
+    (marker += 8)
+
+#define MUST_COMPARE(v1, rel, v2) \
+        switch (rel) { \
+            case -1:    MUST_BE_LESS_THAN(v1, v2);      break; \
+            case  0:    MUST_BE_EQUAL(v1, v2);          break; \
+            case  1:    MUST_BE_GREATER_THAN(v1, v2);   break; \
+            default:    TEST_NOT_RUN(); \
+        }
+
 /* Print a fail message and provide a primary barrier for next test */
 static void fail(const char* cond)
 {

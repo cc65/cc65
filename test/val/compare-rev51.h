@@ -1,9 +1,8 @@
 /* Exercise compare operator expression cases in forward and reverse forms;
 **   various types: simple expressions.
 ** Note: will cause some compiler warnings:
-** -- Result of comparison is constant
 ** -- 'x_yyy' is defined but never used   [not all defined values used]
-** 
+**
 ** License: Public Domain
 **
 ** This software is provided 'as-is', without any express or implied warranty.

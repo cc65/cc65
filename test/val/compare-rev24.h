@@ -1,7 +1,5 @@
 /* Exercise compare operator array expression cases in forward and reverse forms;
 **   unsigned char: autos, static arrays.
-** Note: will cause some compiler warnings:
-** -- 'x_yyy' is defined but never used   [not all defined values used]
 ** 
 ** License: Public Domain
 **
@@ -14,39 +12,70 @@
 #include <stdlib.h>
 
 /* The indexes of compared values are kept the same across different types */
-static int stat_i[16] = {
-    -32767-1, -32767, -257, -256, -255, -1, 0, 1, 255, 256, 257, 32766, 32767, 0, 0, 0
+static unsigned long stat_ul[28] = {
+    -2147483648UL, -16777216UL, -65536UL, -32768UL, -32767UL, -257UL, -256UL, -255UL, -1UL, 0UL,
+    1UL, 255UL, 256UL, 257UL, 32511UL, 32512UL, 32767UL, 32768UL, 65280UL, 65535UL,
+    65536UL, 16776960UL, 16777215UL, 16777216UL, 2147483647UL, 2147483648UL, 4294967294UL, 4294967295UL
 };
 
-static unsigned stat_u[16] = {
-    0, 0, 0, 0, 0, -1U, 0U, 1U, 255U, 256U, 257U, 32766U, 32767U, 32768U, 65534U, 65535U
+static long stat_l[28] = {
+    -2147483647L-1, -16777216L, -65536L, -32768L, -32767L, -257L, -256L, -255L, -1L, 0L,
+    1L, 255L, 256L, 257L, 32511L, 32512L, 32767L, 32768L, 65280L, 65535L,
+    65536L, 16776960L, 16777215L, 16777216L, 2147483647L, 0
 };
 
-static unsigned char stat_uc[16] = {
-    0, 0, 0, 0, 0, 0, 0, 1, 255, 0, 0, 0, 0, 0, 0, 0
+static int stat_i[28] = {
+    0, 0, 0, -32767-1, -32767, -257, -256, -255, -1, 0,
+    1, 255, 256, 257, 32511, 32512, 32767, 0
+};
+
+static unsigned stat_u[28] = {
+    0, 0, 0, 0, 0, 0, 0, 0, -1U, 0U,
+    1U, 255U, 256U, 257U, 32511U, 32512U, 32767U, 32768U, 65280U, 65535U,
+    0
+};
+
+static unsigned char stat_uc[28] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    1, 255, 0
 };
 
 /* The indexes of compared values */
-static unsigned char x_m32768 = 0;
-static unsigned char x_m32767 = 1;
-static unsigned char x_m257 = 2;
-static unsigned char x_m256 = 3;
-static unsigned char x_m255 = 4;
-static unsigned char x_m1 = 5;
-static unsigned char x_0 = 6;
-static unsigned char x_1 = 7;
-static unsigned char x_255 = 8;
-static unsigned char x_256 = 9;
-static unsigned char x_257 = 10;
-static unsigned char x_32766 = 11;
-static unsigned char x_32767 = 12;
-static unsigned char x_32768 = 13;
-static unsigned char x_65534 = 14;
-static unsigned char x_65535 = 15;
+static unsigned char x_mp31 = 0;
+static unsigned char x_mp24 = 1;
+static unsigned char x_m65536 = 2;
+static unsigned char x_m32768 = 3;
+static unsigned char x_m32767 = 4;
+static unsigned char x_m257 = 5;
+static unsigned char x_m256 = 6;
+static unsigned char x_m255 = 7;
+static unsigned char x_m1 = 8;
+static unsigned char x_0 = 9;
+static unsigned char x_1 = 10;
+static unsigned char x_255 = 11;
+static unsigned char x_256 = 12;
+static unsigned char x_257 = 13;
+static unsigned char x_32511 = 14;
+static unsigned char x_32512 = 15;
+static unsigned char x_32767 = 16;
+static unsigned char x_32768 = 17;
+static unsigned char x_65280 = 18;
+static unsigned char x_65535 = 19;
+static unsigned char x_65536 = 20;
+static unsigned char x_m16 = 21;
+static unsigned char x_p24m1 = 22;
+static unsigned char x_p24 = 23;
+static unsigned char x_p31m1 = 24;
+static unsigned char x_p31 = 25;
+static unsigned char x_p32m2 = 26;
+static unsigned char x_p32m1 = 27;
 
 /* Compared values are static arrays. The actual types used in comparisons
 ** are controlled here by the defines.
 */
+#define NP31    stat_l[x_mp31]
+#define NP24    stat_l[x_mp24]
+#define N65536  stat_l[x_m65536]
 #define N32768  stat_i[x_m32768]
 #define N32767  stat_i[x_m32767]
 #define N257    stat_i[x_m257]
@@ -58,125 +87,228 @@ static unsigned char x_65535 = 15;
 #define P255    stat_uc[x_255]
 #define P256    stat_i[x_256]
 #define U257    stat_u[x_257]
-#define P32766  stat_i[x_32766]
+#define P32511  stat_i[x_32511]
+#define P32512  stat_i[x_32512]
 #define P32767  stat_i[x_32767]
 #define U32768  stat_u[x_32768]
-#define U65534  stat_u[x_65534]
+#define U65280  stat_u[x_65280]
 #define U65535  stat_u[x_65535]
+#define P65536  stat_l[x_65536]
+#define PM16    stat_l[x_m16]
+#define PP24M1  stat_l[x_p24m1]
+#define PP24    stat_l[x_p24]
+#define PP31M1  stat_l[x_p31m1]
+#define UP31    stat_ul[x_p31]
+#define UP32M2  stat_ul[x_p32m2]
+#define UP32M1  stat_ul[x_p32m1]
 
-/* unsigned char to static arrays compares */
-/* General form: if (loc >= array[x_val]) */
-static void uchar_loc_to_statarr_11(void)
+/* Values to be tested by the driver */
+typedef struct cmpop {
+    unsigned char testval;  /* Value under test */
+    signed char expect[28]; /* Expected: -1 = less; 0 = equal; 1 = greater */
+} cmpop;
+
+#define NUM_VALUES 9
+
+static const cmpop cmpops[NUM_VALUES] = {
+    /* Value   -2^31       -2^15       -2^8     -1   0   1      2^8                 2^15        2^16        2^24    2^31   2^32-1 */
+    {  0,     {  1,  1,  1,  1,  1,  1,  1,  1,  1,  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 } },
+    {  1,     {  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 } },
+    {  2,     {  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 } },
+    {  126,   {  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 } },
+    {  127,   {  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 } },
+    {  128,   {  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 } },
+    {  129,   {  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 } },
+    {  254,   {  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 } },
+    {  255,   {  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 } },
+};
+
+
+/* Unsigned char static arrays compares.
+** General form: if (loc >= array[x_val])
+** The compare driver is broken up into multiple functions to ease
+** optimizations. Compilation of large functions takes a long time.
+*/
+
+void uchar_loc_to_statarr_00(void)
 {
+#define EXP_CHUNK 0
     unsigned char v;
+    int i;
 
-    v = 0;
-    marker = 0x1100; /* +8 for each macro */
+    for (i = 0; i < NUM_VALUES; ++i) {
+        const cmpop* op = &cmpops[i];
+        const signed char* exp = op->expect + EXP_CHUNK;
 
-    MUST_BE_GREATER_THAN(v, N32767);
-    MUST_BE_GREATER_THAN(v, N256);
-    MUST_BE_GREATER_THAN(v, N255);
-    MUST_BE_GREATER_THAN(v, N1);
-    MUST_BE_EQUAL(v, ZERO);
-    MUST_BE_LESS_THAN(v, P1);
-    MUST_BE_LESS_THAN(v, P255);
-    MUST_BE_LESS_THAN(v, P256);
-    MUST_BE_LESS_THAN(v, U257);
-    MUST_BE_LESS_THAN(v, P32766);
-    MUST_BE_LESS_THAN(v, U32768);
-    MUST_BE_LESS_THAN(v, U65534);
+        marker = 0x1000 + (i << 8) + (EXP_CHUNK << 3); /* +8 for each macro */
+        v = op->testval;    /* value under test */
+
+        MUST_COMPARE(v, *exp, NP31);
+        ++exp;
+        MUST_COMPARE(v, *exp, NP24);
+        ++exp;
+        MUST_COMPARE(v, *exp, N65536);
+        ++exp;
+        MUST_COMPARE(v, *exp, N32768);
+    }
+#undef EXP_CHUNK
 }
 
-static void uchar_loc_to_statarr_13(void)
+void uchar_loc_to_statarr_20(void)
 {
+#define EXP_CHUNK 4
     unsigned char v;
+    int i;
 
-    v = 1;
-    marker = 0x1300; /* +8 for each macro */
+    for (i = 0; i < NUM_VALUES; ++i) {
+        const cmpop* op = &cmpops[i];
+        const signed char* exp = op->expect + EXP_CHUNK;
 
-    MUST_BE_GREATER_THAN(v, N32767);
-    MUST_BE_GREATER_THAN(v, N256);
-    MUST_BE_GREATER_THAN(v, N255);
-    MUST_BE_GREATER_THAN(v, N1);
-    MUST_BE_GREATER_THAN(v, ZERO);
-    MUST_BE_EQUAL(v, P1);
-    MUST_BE_LESS_THAN(v, P255);
-    MUST_BE_LESS_THAN(v, P256);
-    MUST_BE_LESS_THAN(v, U257);
-    MUST_BE_LESS_THAN(v, P32766);
-    MUST_BE_LESS_THAN(v, U65534);
+        marker = 0x1000 + (i << 8) + (EXP_CHUNK << 3); /* +8 for each macro */
+        v = op->testval;    /* value under test */
+
+        MUST_COMPARE(v, *exp, N32767);
+        ++exp;
+        MUST_COMPARE(v, *exp, N257);
+        ++exp;
+        MUST_COMPARE(v, *exp, N256);
+        ++exp;
+        MUST_COMPARE(v, *exp, N255);
+    }
+#undef EXP_CHUNK
 }
 
-static void uchar_loc_to_statarr_15(void)
+void uchar_loc_to_statarr_40(void)
 {
+#define EXP_CHUNK 8
     unsigned char v;
+    int i;
 
-    v = 2;
-    marker = 0x1500; /* +8 for each macro */
+    for (i = 0; i < NUM_VALUES; ++i) {
+        const cmpop* op = &cmpops[i];
+        const signed char* exp = op->expect + EXP_CHUNK;
 
-    MUST_BE_GREATER_THAN(v, N32767);
-    MUST_BE_GREATER_THAN(v, N256);
-    MUST_BE_GREATER_THAN(v, N255);
-    MUST_BE_GREATER_THAN(v, N1);
-    MUST_BE_GREATER_THAN(v, ZERO);
-    MUST_BE_GREATER_THAN(v, P1);
-    MUST_BE_LESS_THAN(v, P255);
-    MUST_BE_LESS_THAN(v, P256);
-    MUST_BE_LESS_THAN(v, U257);
-    MUST_BE_LESS_THAN(v, P32766);
-    MUST_BE_LESS_THAN(v, U65534);
+        marker = 0x1000 + (i << 8) + (EXP_CHUNK << 3); /* +8 for each macro */
+        v = op->testval;    /* value under test */
+
+        MUST_COMPARE(v, *exp, N1);
+        ++exp;
+        MUST_COMPARE(v, *exp, ZERO);
+        ++exp;
+        MUST_COMPARE(v, *exp, P1);
+        ++exp;
+        MUST_COMPARE(v, *exp, P255);
+    }
+#undef EXP_CHUNK
 }
 
-static void uchar_loc_to_statarr_17(void)
+void uchar_loc_to_statarr_60(void)
 {
+#define EXP_CHUNK 12
     unsigned char v;
+    int i;
 
-    v = 254;
-    marker = 0x1700; /* +8 for each macro */
+    for (i = 0; i < NUM_VALUES; ++i) {
+        const cmpop* op = &cmpops[i];
+        const signed char* exp = op->expect + EXP_CHUNK;
 
-    MUST_BE_GREATER_THAN(v, N32767);
-    MUST_BE_GREATER_THAN(v, N256);
-    MUST_BE_GREATER_THAN(v, N255);
-    MUST_BE_GREATER_THAN(v, N1);
-    MUST_BE_GREATER_THAN(v, ZERO);
-    MUST_BE_GREATER_THAN(v, P1);
-    MUST_BE_LESS_THAN(v, P255);
-    MUST_BE_LESS_THAN(v, P256);
-    MUST_BE_LESS_THAN(v, U257);
-    MUST_BE_LESS_THAN(v, P32766);
-    MUST_BE_LESS_THAN(v, U65534);
+        marker = 0x1000 + (i << 8) + (EXP_CHUNK << 3); /* +8 for each macro */
+        v = op->testval;    /* value under test */
+
+        MUST_COMPARE(v, *exp, P256);
+        ++exp;
+        MUST_COMPARE(v, *exp, U257);
+        ++exp;
+        MUST_COMPARE(v, *exp, P32511);
+        ++exp;
+        MUST_COMPARE(v, *exp, P32512);
+    }
+#undef EXP_CHUNK
 }
 
-static void uchar_loc_to_statarr_19(void)
+void uchar_loc_to_statarr_80(void)
 {
+#define EXP_CHUNK 16
     unsigned char v;
+    int i;
 
-    v = 255;
-    marker = 0x1900; /* +8 for each macro */
+    for (i = 0; i < NUM_VALUES; ++i) {
+        const cmpop* op = &cmpops[i];
+        const signed char* exp = op->expect + EXP_CHUNK;
 
-    MUST_BE_GREATER_THAN(v, N32767);
-    MUST_BE_GREATER_THAN(v, N256);
-    MUST_BE_GREATER_THAN(v, N255);
-    MUST_BE_GREATER_THAN(v, N1);
-    MUST_BE_GREATER_THAN(v, ZERO);
-    MUST_BE_GREATER_THAN(v, P1);
-    MUST_BE_EQUAL(v, P255);
-    MUST_BE_LESS_THAN(v, P256);
-    MUST_BE_LESS_THAN(v, U257);
-    MUST_BE_LESS_THAN(v, P32766);
-    MUST_BE_LESS_THAN(v, U65534);
-    MUST_BE_LESS_THAN(v, U65535);
+        marker = 0x1000 + (i << 8) + (EXP_CHUNK << 3); /* +8 for each macro */
+        v = op->testval;    /* value under test */
+
+        MUST_COMPARE(v, *exp, P32767);
+        ++exp;
+        MUST_COMPARE(v, *exp, U32768);
+        ++exp;
+        MUST_COMPARE(v, *exp, U65280);
+        ++exp;
+        MUST_COMPARE(v, *exp, U65535);
+    }
+#undef EXP_CHUNK
+}
+
+void uchar_loc_to_statarr_A0(void)
+{
+#define EXP_CHUNK 20
+    unsigned char v;
+    int i;
+
+    for (i = 0; i < NUM_VALUES; ++i) {
+        const cmpop* op = &cmpops[i];
+        const signed char* exp = op->expect + EXP_CHUNK;
+
+        marker = 0x1000 + (i << 8) + (EXP_CHUNK << 3); /* +8 for each macro */
+        v = op->testval;    /* value under test */
+
+        MUST_COMPARE(v, *exp, P65536);
+        ++exp;
+        MUST_COMPARE(v, *exp, PM16);
+        ++exp;
+        MUST_COMPARE(v, *exp, PP24M1);
+        ++exp;
+        MUST_COMPARE(v, *exp, PP24);
+    }
+#undef EXP_CHUNK
+}
+
+void uchar_loc_to_statarr_C0(void)
+{
+#define EXP_CHUNK 24
+    unsigned char v;
+    int i;
+
+    for (i = 0; i < NUM_VALUES; ++i) {
+        const cmpop* op = &cmpops[i];
+        const signed char* exp = op->expect + EXP_CHUNK;
+
+        marker = 0x1000 + (i << 8) + (EXP_CHUNK << 3); /* +8 for each macro */
+        v = op->testval;    /* value under test */
+
+        MUST_COMPARE(v, *exp, PP31M1);
+        ++exp;
+        MUST_COMPARE(v, *exp, UP31);
+        ++exp;
+        MUST_COMPARE(v, *exp, UP32M2);
+        ++exp;
+        MUST_COMPARE(v, *exp, UP32M1);
+    }
+#undef EXP_CHUNK
 }
 
 int main(void)
 {
     marker = 0x01;
 
-    uchar_loc_to_statarr_11();
-    uchar_loc_to_statarr_13();
-    uchar_loc_to_statarr_15();
-    uchar_loc_to_statarr_17();
-    uchar_loc_to_statarr_19();
+    uchar_loc_to_statarr_00();
+    uchar_loc_to_statarr_20();
+    uchar_loc_to_statarr_40();
+    uchar_loc_to_statarr_60();
+    uchar_loc_to_statarr_80();
+    uchar_loc_to_statarr_A0();
+    uchar_loc_to_statarr_C0();
 
     printf(TEST_NAME " failures: %d\n", failures);
 

@@ -2,7 +2,7 @@
 **   unsigned int: autos, signed statics.
 **   Branch context
 ** Note: will cause some compiler warnings:
-** -- Result of comparison is constant
+** -- Result of comparison is always (true|false)
 */
 
 #define TEST_NAME  "compare-rev42-br"

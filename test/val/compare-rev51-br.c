@@ -2,7 +2,6 @@
 **   various types: simple expressions.
 **   Branch context
 ** Note: will cause some compiler warnings:
-** -- Result of comparison is constant
 ** -- 'x_yyy' is defined but never used   [not all defined values used]
 */
 

@@ -3,7 +3,7 @@
 **   Branch context
 ** Note: will cause many compiler warnings:
 ** -- Result of comparison is always (true|false)
-** -- Unreachable code
+** -- Condition is (never|always) true
 */
 
 #define TEST_NAME  "compare-rev31-br"

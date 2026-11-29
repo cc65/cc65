@@ -42,7 +42,11 @@ maptable:
         .byte   NEO_FIOERR_INVALID_OBJECT,  EINVAL
         .byte   NEO_FIOERR_WRITE_PROTECT,   EACCES
         .byte   NEO_FIOERR_LOCKED,          EBUSY
+        .byte   NEO_FIOERR_DISK_ERR,        EIO
+        .byte   NEO_FIOERR_INT_ERR,         EIO
         .byte   NEO_FIOERR_NOT_READY,       ENODEV
+        .byte   NEO_FIOERR_NOT_ENABLED,     ENODEV
+        .byte   NEO_FIOERR_NO_FILESYSTEM,   ENODEV
         .byte   NEO_FIOERR_NOT_ENOUGH_CORE, ENOMEM
         .byte   NEO_FIOERR_TOO_MANY_FILES,  EMFILE
 maptable_end:

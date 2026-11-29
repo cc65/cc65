@@ -94,8 +94,7 @@ In assembly, the <tt/neo_wait/ and <tt/neo_call/ macros do the same.
 <sect>Limitations<p>
 
 <itemize>
-<item>Directory functions (<tt/opendir()/, <tt/mkdir()/, <tt/chdir()/, ...)
-      are not supported yet.
+<item>There is no real-time clock, so <tt/time()/ is not supported.
 <item>There are no TGI, joystick, mouse, or serial drivers yet.
 <item>The console font has no graphic characters, so the conio line drawing
       constants (<tt/CH_HLINE/, <tt/CH_ULCORNER/, ...) are plain ASCII.
@@ -132,9 +131,38 @@ functions built on them (<tt/fopen()/, <tt/fgets()/, <tt/fseek()/, ...).
 <item>File names can be up to 255 characters long, and may include a path.
 <item><tt/O_APPEND/ moves to the end of the file before every write.
 <item><tt/remove()/ also deletes empty directories.
-<item><tt/_oserror/ holds the firmware's error code, and <tt/errno/ the
-      matching C error.
+<item><tt/_oserror/ holds the firmware's error code (<tt/NEO_FIOERR_xxx/ in
+      <tt/neo6502.h/), and <tt/errno/ the matching C error.
 </itemize>
+
+<sect1>Directories<p>
+
+<tt/mkdir()/, <tt/rmdir()/, <tt/chdir()/ and <tt/getcwd()/ are supported, as
+are <tt/opendir()/, <tt/readdir()/, <tt/closedir()/, <tt/telldir()/,
+<tt/seekdir()/ and <tt/rewinddir()/.
+
+<itemize>
+<item>The firmware reads one directory at a time, so only one <tt/DIR/ can be
+      open. A second <tt/opendir()/ fails with <tt/EMFILE/.
+<item><tt/struct dirent/ has <tt/d_name/, <tt/d_size/ and <tt/d_type/, which
+      holds the file attributes (<tt/NEO_ATTR_DIR/, <tt/NEO_ATTR_READONLY/,
+      ...). <tt/_DE_ISDIR()/ and <tt/_DE_ISREG()/ test it.
+<item><tt/stat()/ fills in <tt/st_size/ and <tt/st_mode/, and sets the
+      Neo6502 specific <tt/st_attr/ field to the attributes. There are no
+      file times.
+<item>The mode argument of <tt/mkdir()/ is ignored.
+</itemize>
+
+<sect1>Program arguments<p>
+
+Programs are loaded without a command line, so <tt/main()/ gets <tt/argc/ = 1
+and an empty <tt/argv[0]/.
+
+<sect1>Exiting<p>
+
+On exit the program restarts NeoBASIC, which clears the screen, so
+<tt/doesclrscrafterexit()/ returns 1. Programs that show results before they
+end should wait for a key first.
 
 <sect1>Clock<p>
 

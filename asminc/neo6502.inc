@@ -85,7 +85,20 @@ NEO_FIO_WRITE        = 9        ; P0 = channel, P1,2 = addr, P3,4 = count
 NEO_FIO_SIZE         = 10       ; P0 = channel -> P1..4 = size
 NEO_FIO_RENAME       = 12       ; P0,1 = old name, P2,3 = new name
 NEO_FIO_DELETE       = 13       ; P0,1 = name
+NEO_FIO_MKDIR        = 14       ; P0,1 = name
+NEO_FIO_CHDIR        = 15       ; P0,1 = name
 NEO_FIO_STAT         = 16       ; P0,1 = name -> P0..3 = size, P4 = attr
+NEO_FIO_OPENDIR      = 17       ; P0,1 = name
+NEO_FIO_READDIR      = 18       ; P0,1 = name buffer -> P2..5 = size, P6 = attr
+NEO_FIO_CLOSEDIR     = 19
+NEO_FIO_GETCWD       = 23       ; P0,1 = buffer, P2 = size
+
+; File attributes
+NEO_ATTR_DIR         = $01
+NEO_ATTR_SYSTEM      = $02
+NEO_ATTR_ARCHIVE     = $04
+NEO_ATTR_READONLY    = $08
+NEO_ATTR_HIDDEN      = $10
 
 NEO_FIO_CHANNELS     = 8        ; Number of file channels
 
@@ -109,7 +122,11 @@ NEO_FIOERR_EXIST          = $22
 NEO_FIOERR_INVALID_OBJECT = $23
 NEO_FIOERR_WRITE_PROTECT  = $24
 NEO_FIOERR_LOCKED         = $25
+NEO_FIOERR_DISK_ERR       = $31
+NEO_FIOERR_INT_ERR        = $32
 NEO_FIOERR_NOT_READY      = $33
+NEO_FIOERR_NOT_ENABLED    = $34
+NEO_FIOERR_NO_FILESYSTEM  = $35
 NEO_FIOERR_NOT_ENOUGH_CORE = $43
 NEO_FIOERR_TOO_MANY_FILES = $44
 

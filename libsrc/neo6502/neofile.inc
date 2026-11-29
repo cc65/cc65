@@ -3,6 +3,7 @@
 ;
 
         .import         neo_fdtab, neo_namebuf, neo_chan, neo_pstr
+        .import         neo_namecall, _neo_setname
 
 ; Flags in neo_fdtab
 NEO_FD_OPEN     = $80

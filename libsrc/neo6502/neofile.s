@@ -11,9 +11,19 @@
 ; neo_pstr    - Copy the C string in A/X to a length-prefixed string at ptr2.
 ;               Returns carry set if it is longer than 255 characters.
 ;               Uses ptr1 and Y.
+; neo_namecall - A/X = C string, Y = File I/O function. Copies the name to
+;               neo_namebuf, points Params[0,1] at it and makes the call.
+;               Returns the firmware error code in A, with the flags set.
+;               Uses ptr1 and ptr2.
+;
+; unsigned char __fastcall__ neo_setname (const char* name);
+;               Copies the name to neo_namebuf for C code. Returns 0, or
+;               NEO_FIOERR_INVALID_NAME if it is too long.
 ;
 
         .export         neo_fdtab, neo_namebuf, neo_chan, neo_pstr
+        .export         neo_namecall, _neo_setname
+        .export         _neo_namebuf    ; For C code
         .importzp       ptr1, ptr2
 
         .include        "neo6502.inc"
@@ -61,7 +71,44 @@ done:   tya
 
 .endproc
 
+.proc   _neo_setname
+
+        ldy     #<neo_namebuf
+        sty     ptr2
+        ldy     #>neo_namebuf
+        sty     ptr2+1
+        jsr     neo_pstr
+        ldx     #0
+        lda     #0
+        bcc     :+
+        lda     #NEO_FIOERR_INVALID_NAME
+:       rts
+
+.endproc
+
+.proc   neo_namecall
+
+        phy
+        jsr     _neo_setname
+        ply
+        cmp     #0
+        bne     done
+        neo_wait
+        lda     #<neo_namebuf
+        sta     NEO_PARAMETERS
+        lda     #>neo_namebuf
+        sta     NEO_PARAMETERS+1
+        sty     NEO_FUNCTION
+        lda     #NEO_GROUP_FILEIO
+        sta     NEO_COMMAND
+        neo_wait
+        lda     NEO_ERROR
+done:   rts
+
+.endproc
+
 .bss
 
 neo_fdtab:      .res    NEO_FIO_CHANNELS
-neo_namebuf:    .res    256
+neo_namebuf:
+_neo_namebuf:   .res    256

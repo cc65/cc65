@@ -141,6 +141,35 @@ struct __neo6502 {
 #define NEO_FIO_EOF             22
 #define NEO_FIO_GETCWD          23
 
+/* File I/O error codes (in NEO.error, and in _oserror after a failed call) */
+#define NEO_FIOERR_UNKNOWN          0x01
+#define NEO_FIOERR_EOF              0x02
+#define NEO_FIOERR_UNIMPLEMENTED    0x03
+#define NEO_FIOERR_NO_FILE          0x11
+#define NEO_FIOERR_NO_PATH          0x12
+#define NEO_FIOERR_INVALID_DRIVE    0x13
+#define NEO_FIOERR_INVALID_NAME     0x14
+#define NEO_FIOERR_INVALID_PARAM    0x15
+#define NEO_FIOERR_DENIED           0x21
+#define NEO_FIOERR_EXIST            0x22
+#define NEO_FIOERR_INVALID_OBJECT   0x23
+#define NEO_FIOERR_WRITE_PROTECT    0x24
+#define NEO_FIOERR_LOCKED           0x25
+#define NEO_FIOERR_DISK_ERR         0x31
+#define NEO_FIOERR_INT_ERR          0x32
+#define NEO_FIOERR_NOT_READY        0x33
+#define NEO_FIOERR_NOT_ENABLED      0x34
+#define NEO_FIOERR_NO_FILESYSTEM    0x35
+#define NEO_FIOERR_NOT_ENOUGH_CORE  0x43
+#define NEO_FIOERR_TOO_MANY_FILES   0x44
+
+/* File attributes (struct stat st_attr, struct dirent d_type) */
+#define NEO_ATTR_DIR            0x01
+#define NEO_ATTR_SYSTEM         0x02
+#define NEO_ATTR_ARCHIVE        0x04
+#define NEO_ATTR_READONLY       0x08
+#define NEO_ATTR_HIDDEN         0x10
+
 /* Group 7: Controller */
 #define NEO_CTL_READDEFAULT     1
 #define NEO_CTL_COUNT           2

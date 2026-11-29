@@ -1,0 +1,140 @@
+;
+; Olimex Neo6502 (Morpheus firmware) definitions
+;
+; The Neo6502 has no I/O registers; all hardware access goes through a
+; message block at $FF00. Fill in the function and parameters, then write the
+; group number to NEO_COMMAND to start the call. NEO_COMMAND reads back zero
+; once the call has completed.
+;
+
+; ---------------------------------------------------------------------------
+; API message block
+
+NEO_COMMAND     := $FF00        ; Group; writing non-zero starts the call
+NEO_FUNCTION    := $FF01        ; Function within the group
+NEO_ERROR       := $FF02        ; Error code, 0 = none
+NEO_STATUS      := $FF03        ; Bit 7 set when ESC has been pressed
+NEO_PARAMETERS  := $FF04        ; Params[0..7]
+
+; ---------------------------------------------------------------------------
+; Kernel entry points (in RAM at $FC00-$FEFF, vectored from $FFxx)
+
+NEO_CHAINBASICONLYPROGRAM := $FFDF
+NEO_CHAINBASICPROGRAM     := $FFE2
+NEO_WRITECHARACTERINLINE  := $FFE5
+NEO_LOADEXTENDED          := $FFE8
+NEO_READLINE              := $FFEB
+NEO_READCHARACTER         := $FFEE
+NEO_WRITECHARACTER        := $FFF1
+NEO_WAITMESSAGE           := $FFF4
+NEO_SENDMESSAGE           := $FFF7 ; jsr, then .byte group, function
+
+; ---------------------------------------------------------------------------
+; API groups
+
+NEO_GROUP_SYSTEM     = 1
+NEO_GROUP_CONSOLE    = 2
+NEO_GROUP_FILEIO     = 3
+NEO_GROUP_MATH       = 4
+NEO_GROUP_GRAPHICS   = 5
+NEO_GROUP_SPRITES    = 6
+NEO_GROUP_CONTROLLER = 7
+NEO_GROUP_SOUND      = 8
+NEO_GROUP_TURTLE     = 9
+NEO_GROUP_UEXT       = 10
+NEO_GROUP_MOUSE      = 11
+NEO_GROUP_BLITTER    = 12
+NEO_GROUP_EDITOR     = 13
+
+; Group 1: System
+NEO_SYS_TIMER        = 1        ; 100 Hz timer -> Params[0..3]
+NEO_SYS_KEYSTATUS    = 2
+NEO_SYS_BASIC        = 3        ; Reload BASIC; start it with jmp ($0000)
+NEO_SYS_CREDITS      = 4
+NEO_SYS_SERIALSTATUS = 5
+NEO_SYS_LOCALE       = 6
+NEO_SYS_RESET        = 7
+NEO_SYS_MOS          = 8
+NEO_SYS_DEBUGCHAR    = 10
+NEO_SYS_VERSION      = 11
+
+; Group 2: Console
+NEO_CON_READCHAR     = 1        ; Params[0] = key, 0 if none
+NEO_CON_STATUS       = 2        ; Params[0] = $FF if a key is waiting
+NEO_CON_READLINE     = 3
+NEO_CON_DEFINEHOTKEY = 4
+NEO_CON_DEFINECHAR   = 5
+NEO_CON_WRITECHAR    = 6        ; Params[0] = character
+NEO_CON_SETCURSOR    = 7        ; Params[0] = x, Params[1] = y
+NEO_CON_LISTHOTKEYS  = 8
+NEO_CON_SCREENSIZE   = 9        ; Params[0] = height, Params[1] = width
+NEO_CON_CLEARSCREEN  = 12
+NEO_CON_GETCURSOR    = 13       ; Params[0] = x, Params[1] = y
+NEO_CON_CLEARREGION  = 14
+NEO_CON_SETCOLOR     = 15       ; Params[0] = ink, Params[1] = paper
+NEO_CON_GETCOLOR     = 18       ; Params[0] = ink, Params[1] = paper
+NEO_CON_CURSORVIS    = 19
+
+; ---------------------------------------------------------------------------
+; Console control codes
+
+NEO_CH_LEFT          = 1
+NEO_CH_RIGHT         = 4
+NEO_CH_INSERT        = 5
+NEO_CH_PAGEDOWN      = 6
+NEO_CH_END           = 7
+NEO_CH_BACKSPACE     = 8
+NEO_CH_TAB           = 9
+NEO_CH_LF            = 10       ; Cursor down (scrolls)
+NEO_CH_CLS           = 12
+NEO_CH_ENTER         = 13       ; Start of next line (scrolls)
+NEO_CH_PAGEUP        = 18
+NEO_CH_DOWN          = 19
+NEO_CH_HOME          = 20
+NEO_CH_UP            = 23
+NEO_CH_REVERSE       = 24
+NEO_CH_DELETE        = 26
+NEO_CH_ESC           = 27
+NEO_CH_INK           = $80      ; $80-$8F set ink colour
+NEO_CH_PAPER         = $90      ; $90-$9F set paper colour
+
+; ---------------------------------------------------------------------------
+; Colours
+
+NEO_COLOR_BLACK       = 0       ; Transparent for sprites
+NEO_COLOR_RED         = 1
+NEO_COLOR_GREEN       = 2
+NEO_COLOR_YELLOW      = 3
+NEO_COLOR_BLUE        = 4
+NEO_COLOR_MAGENTA     = 5
+NEO_COLOR_CYAN        = 6
+NEO_COLOR_WHITE       = 7
+NEO_COLOR_SOLIDBLACK  = 8
+NEO_COLOR_DARKGREY    = 9
+NEO_COLOR_DARKGREEN   = 10
+NEO_COLOR_ORANGE      = 11
+NEO_COLOR_DARKORANGE  = 12
+NEO_COLOR_BROWN       = 13
+NEO_COLOR_PINK        = 14
+NEO_COLOR_LIGHTGREY   = 15
+
+; ---------------------------------------------------------------------------
+; Wait for the current API call to finish
+
+.macro  neo_wait
+        .local  @wait
+@wait:  lda     NEO_COMMAND
+        bne     @wait
+.endmacro
+
+; Start an API call: neo_call group, function
+; Does not wait. Use neo_wait before writing the parameters (so the previous
+; call has finished with them), then neo_call, then neo_wait again before
+; reading any results. Clobbers A.
+
+.macro  neo_call group, function
+        lda     #function
+        sta     NEO_FUNCTION
+        lda     #group
+        sta     NEO_COMMAND
+.endmacro

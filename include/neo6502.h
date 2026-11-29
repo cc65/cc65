@@ -1,0 +1,195 @@
+/*****************************************************************************/
+/*                                                                           */
+/*                                 neo6502.h                                 */
+/*                                                                           */
+/*          Olimex Neo6502 (Morpheus firmware) specific definitions          */
+/*                                                                           */
+/*                                                                           */
+/*                                                                           */
+/* This software is provided 'as-is', without any expressed or implied       */
+/* warranty.  In no event will the authors be held liable for any damages    */
+/* arising from the use of this software.                                    */
+/*                                                                           */
+/* Permission is granted to anyone to use this software for any purpose,     */
+/* including commercial applications, and to alter it and redistribute it    */
+/* freely, subject to the following restrictions:                            */
+/*                                                                           */
+/* 1. The origin of this software must not be misrepresented; you must not   */
+/*    claim that you wrote the original software. If you use this software   */
+/*    in a product, an acknowledgment in the product documentation would be  */
+/*    appreciated but is not required.                                       */
+/* 2. Altered source versions must be plainly marked as such, and must not   */
+/*    be misrepresented as being the original software.                      */
+/* 3. This notice may not be removed or altered from any source              */
+/*    distribution.                                                          */
+/*                                                                           */
+/*****************************************************************************/
+
+
+
+#ifndef _NEO6502_H
+#define _NEO6502_H
+
+
+
+/* Check for errors */
+#if !defined(__NEO6502__)
+#  error This module may only be used when compiling for the Neo6502!
+#endif
+
+
+
+/*****************************************************************************/
+/*                                   Data                                    */
+/*****************************************************************************/
+
+
+
+/* The API message block at $FF00. The Neo6502 has no I/O registers; all
+** hardware access goes through this block:
+**
+**   NEO_WAIT ();                 wait for any previous call to finish
+**   NEO.param[0] = ...;          set up the parameters
+**   NEO.function = ...;
+**   NEO.command  = group;        start the call
+**   NEO_WAIT ();                 wait for it before reading results
+*/
+struct __neo6502 {
+    unsigned char command;          /* Group; writing non-zero starts a call */
+    unsigned char function;         /* Function within the group */
+    unsigned char error;            /* 0 = no error */
+    unsigned char status;           /* Bit 7 set when ESC has been pressed */
+    unsigned char param[8];         /* Parameters, Params[0..7] */
+};
+#define NEO     (*(volatile struct __neo6502*)0xFF00)
+
+/* Wait for the current API call to finish */
+#define NEO_WAIT()      while (NEO.command) {}
+
+/* Start an API call (parameters must already be set) */
+#define NEO_CALL(group, func)   (NEO.function = (func), NEO.command = (group))
+
+/* Bit in NEO.status */
+#define NEO_STATUS_ESC  0x80
+
+/* API groups */
+#define NEO_GROUP_SYSTEM        1
+#define NEO_GROUP_CONSOLE       2
+#define NEO_GROUP_FILEIO        3
+#define NEO_GROUP_MATH          4
+#define NEO_GROUP_GRAPHICS      5
+#define NEO_GROUP_SPRITES       6
+#define NEO_GROUP_CONTROLLER    7
+#define NEO_GROUP_SOUND         8
+#define NEO_GROUP_TURTLE        9
+#define NEO_GROUP_UEXT          10
+#define NEO_GROUP_MOUSE         11
+#define NEO_GROUP_BLITTER       12
+#define NEO_GROUP_EDITOR        13
+
+/* Group 1: System */
+#define NEO_SYS_TIMER           1   /* 100 Hz timer -> param[0..3] */
+#define NEO_SYS_KEYSTATUS       2
+#define NEO_SYS_BASIC           3
+#define NEO_SYS_CREDITS         4
+#define NEO_SYS_SERIALSTATUS    5
+#define NEO_SYS_LOCALE          6
+#define NEO_SYS_RESET           7
+#define NEO_SYS_MOS             8
+#define NEO_SYS_DEBUGCHAR       10
+#define NEO_SYS_VERSION         11
+
+/* Group 2: Console */
+#define NEO_CON_READCHAR        1
+#define NEO_CON_STATUS          2   /* param[0] = 0xFF if a key is waiting */
+#define NEO_CON_READLINE        3
+#define NEO_CON_DEFINEHOTKEY    4
+#define NEO_CON_DEFINECHAR      5
+#define NEO_CON_WRITECHAR       6
+#define NEO_CON_SETCURSOR       7
+#define NEO_CON_LISTHOTKEYS     8
+#define NEO_CON_SCREENSIZE      9
+#define NEO_CON_CLEARSCREEN     12
+#define NEO_CON_GETCURSOR       13
+#define NEO_CON_CLEARREGION     14
+#define NEO_CON_SETCOLOR        15
+#define NEO_CON_GETCOLOR        18
+#define NEO_CON_CURSORVIS       19
+
+/* Group 7: Controller */
+#define NEO_CTL_READDEFAULT     1
+#define NEO_CTL_COUNT           2
+#define NEO_CTL_READ            3
+
+/* Group 8: Sound */
+#define NEO_SND_RESET           1
+#define NEO_SND_RESETCHANNEL    2
+#define NEO_SND_BEEP            3
+#define NEO_SND_QUEUE           4
+#define NEO_SND_PLAYEFFECT      5
+#define NEO_SND_STATUS          6
+#define NEO_SND_QUEUEEXT        7
+#define NEO_SND_CHANNELCOUNT    8
+
+/* Colours */
+#define COLOR_BLACK             0x00    /* Transparent for sprites */
+#define COLOR_RED               0x01
+#define COLOR_GREEN             0x02
+#define COLOR_YELLOW            0x03
+#define COLOR_BLUE              0x04
+#define COLOR_MAGENTA           0x05
+#define COLOR_CYAN              0x06
+#define COLOR_WHITE             0x07
+#define COLOR_SOLIDBLACK        0x08
+#define COLOR_DARKGREY          0x09
+#define COLOR_DARKGREEN         0x0A
+#define COLOR_ORANGE            0x0B
+#define COLOR_DARKORANGE        0x0C
+#define COLOR_BROWN             0x0D
+#define COLOR_PINK              0x0E
+#define COLOR_LIGHTGREY         0x0F
+
+/* Aliases for portability */
+#define COLOR_PURPLE            COLOR_MAGENTA
+#define COLOR_GRAY1             COLOR_DARKGREY
+#define COLOR_GRAY3             COLOR_LIGHTGREY
+
+/* Key codes returned by cgetc() */
+#define CH_CURS_LEFT            0x01
+#define CH_CURS_RIGHT           0x04
+#define CH_INS                  0x05
+#define CH_PAGE_DOWN            0x06
+#define CH_END                  0x07
+#define CH_DEL                  0x08    /* Backspace */
+#define CH_TAB                  0x09
+#define CH_ENTER                0x0D
+#define CH_PAGE_UP              0x12
+#define CH_CURS_DOWN            0x13
+#define CH_HOME                 0x14
+#define CH_CURS_UP              0x17
+#define CH_DELETE               0x1A    /* Delete right */
+#define CH_ESC                  0x1B
+
+/* Line drawing characters (the Neo font has no graphic characters) */
+#define CH_HLINE                '-'
+#define CH_VLINE                '|'
+#define CH_ULCORNER             '+'
+#define CH_URCORNER             '+'
+#define CH_LLCORNER             '+'
+#define CH_LRCORNER             '+'
+#define CH_TTEE                 '+'
+#define CH_BTEE                 '+'
+#define CH_LTEE                 '+'
+#define CH_RTEE                 '+'
+#define CH_CROSS                '+'
+
+/* Console control codes that can be printed with cputc() */
+#define NEO_CH_CLS              0x0C
+#define NEO_CH_REVERSE          0x18
+#define NEO_CH_INK              0x80    /* + colour: set ink */
+#define NEO_CH_PAPER            0x90    /* + colour: set paper */
+
+
+
+/* End of neo6502.h */
+#endif

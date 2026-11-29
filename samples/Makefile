@@ -409,6 +409,12 @@ EXELIST_sim6502 =  \
 
 EXELIST_sim65c02 = $(EXELIST_sim6502)
 
+EXELIST_neo6502 = \
+        ascii        \
+        checkversion \
+        hello        \
+        sieve
+
 EXELIST_rp6502 = \
         notavailable
 
@@ -499,6 +505,7 @@ TARGETS :=     \
   lunix        \
   lynx         \
   mega65       \
+  neo6502      \
   nes          \
   osic1p       \
   pce          \

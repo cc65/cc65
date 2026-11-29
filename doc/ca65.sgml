@@ -5239,6 +5239,7 @@ compiler, depending on the target system selected:
 <item><tt/__LUNIX__/ - Target system is <tt/lunix/
 <item><tt/__LYNX__/ - Target system is <tt/lynx/
 <item><tt/__MEGA65__/ - Target system is <tt/mega65/
+<item><tt/__NEO6502__/ - Target system is <tt/neo6502/
 <item><tt/__NES__/ - Target system is <tt/nes/
 <item><tt/__OSIC1P__/ - Target system is <tt/osic1p/
 <item><tt/__PCE__/ - Target system is <tt/pce/

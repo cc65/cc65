@@ -1,0 +1,144 @@
+<!doctype linuxdoc system>
+
+<article>
+<title>Olimex Neo6502 - specific information for cc65
+<author><url url="https://github.com/SlithyMatt" name="SlithyMatt">
+
+<abstract>
+An overview over the Olimex Neo6502 running the Morpheus firmware, and its
+interfaces to the cc65 C compiler.
+</abstract>
+
+<!-- Table of contents -->
+<toc>
+
+<!-- Begin the document -->
+
+<sect>Overview<p>
+
+The Neo6502 is a W65C02S computer whose memory, video, sound, keyboard,
+storage and other peripherals are all emulated by an RP2040 microcontroller.
+This target supports the native "Morpheus" firmware, which provides NeoBASIC
+and a message-based API at &dollar;FF00 for all hardware access.
+
+
+
+<sect>Binary format<p>
+
+The linker produces a NEO executable: an 18-byte NEO header followed by the
+program image, as a single load block. The header names the start address of
+the program as both the load and the execute address.
+
+A NEO file can be run from NeoBASIC with <tt>load "prog.neo"</tt>, or passed
+to the Neo6502 emulator on the command line (<tt>neo prog.neo</tt>).
+
+This works for assembly programs built with <tt/cl65 -t neo6502/ too:
+execution starts at the first byte of the program, which is normally the
+start of the <tt/CODE/ segment.
+
+
+
+<sect>Memory layout<p>
+
+<descrip>
+  <tag/Zero page/
+  &dollar;00 and &dollar;01 are left alone, because the firmware uses them to
+  start NeoBASIC. The cc65 zero page variables start at &dollar;02.
+
+  <tag/RAM/
+  &dollar;0000 - &dollar;FBFF is free RAM. Programs load and start at
+  &dollar;0800 by default; use <tt/--start-addr/ to change that.
+
+  <tag/BASIC/
+  NeoBASIC is copied into RAM at &dollar;0800, so the default program
+  replaces it. When the program exits, the startup code reloads BASIC from
+  flash and cold starts it.
+
+  <tag/Stack/
+  The C run-time stack ends at &dollar;FBFF and grows downward. Its size is
+  set by <tt/__STACKSIZE__/ (default 2&nbsp;KB).
+
+  <tag/Heap/
+  The C heap starts at the end of the program and grows toward the C
+  run-time stack.
+
+  <tag/Kernel/
+  &dollar;FC00 - &dollar;FEFF holds the kernel image. It is RAM, but must be
+  left alone while the program uses the API.
+
+  <tag/API/
+  &dollar;FF00 - &dollar;FF0F is the API message block.
+
+</descrip><p>
+
+
+
+<sect>Platform-specific header files<p>
+
+Programs containing Neo6502-specific code may use the <tt/neo6502.h/ or
+<tt/neo6502.inc/ include files. They define the API message block, group and
+function numbers, colours, and key codes. In C:
+
+<tscreen><verb>
+#include <neo6502.h>
+
+NEO_WAIT ();                            /* Wait for the last call */
+NEO.param[0] = 6;                       /* Coin sound effect */
+NEO_CALL (NEO_GROUP_SOUND, NEO_SND_PLAYEFFECT);
+</verb></tscreen>
+
+In assembly, the <tt/neo_wait/ and <tt/neo_call/ macros do the same.
+
+
+
+<sect>Limitations<p>
+
+<itemize>
+<item>All file descriptors read from the keyboard and write to the console.
+      File I/O through the firmware's group 3 API is not supported yet, so
+      <tt/fopen()/ and <tt/open()/ fail to link.
+<item>There are no TGI, joystick, mouse, or serial drivers yet.
+<item>The console font has no graphic characters, so the conio line drawing
+      constants (<tt/CH_HLINE/, <tt/CH_ULCORNER/, ...) are plain ASCII.
+<item><tt/bordercolor()/ does nothing, as the Neo6502 has no border.
+</itemize>
+
+
+
+<sect>Other hints<p>
+
+<sect1>Console newlines<p>
+
+The Neo6502 console has no plain carriage return: code 13 moves to the start
+of the next line, and code 10 moves down a line. <tt/write()/ and
+<tt/cputc()/ send <tt/'\n'/ as code 13; <tt/cputc('\r')/ moves the cursor
+to column 0 of the current line.
+
+<sect1>Clock<p>
+
+<tt/clock()/ reads the firmware's 100&nbsp;Hz timer, so <tt/CLOCKS_PER_SEC/
+is 100.
+
+
+
+<sect>License<p>
+
+This software is provided "as-is", without any expressed or implied
+warranty.  In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+<enum>
+<item>  The origin of this software must not be misrepresented; you must not
+        claim that you wrote the original software. If you use this software
+        in a product, an acknowledgment in the product documentation would be
+        appreciated, but is not required.
+<item>  Altered source versions must be plainly marked as such, and must not
+        be misrepresented as being the original software.
+<item>  This notice may not be removed or altered from any source
+        distribution.
+</enum>
+
+</article>

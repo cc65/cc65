@@ -1,0 +1,67 @@
+;
+; Startup code for cc65 (Neo6502 version)
+;
+; The program is entered with a jmp from the firmware loader. It may have
+; overwritten NeoBASIC (which lives at $0800), so exit reloads BASIC from
+; flash and cold starts it instead of returning.
+;
+
+        .export         _exit
+        .export         __STARTUP__ : absolute = 1      ; Mark as startup
+
+        .import         callmain, initlib, donelib, zerobss
+        .import         __MAIN_START__, __MAIN_SIZE__   ; Linker generated
+        .import         __STACKSIZE__                   ; Linker generated
+
+        .include        "zeropage.inc"
+        .include        "neo6502.inc"
+
+; BSS overlays ONCE, so it is cleared after the constructors in ONCE have run.
+; cc65 libraries use priority 7 and up.
+
+        .constructor    clearbss, 6
+clearbss        :=      zerobss
+
+; ------------------------------------------------------------------------
+
+.segment        "STARTUP"
+
+        cld
+        ldx     #$FF
+        txs
+
+        jsr     init
+
+        jsr     callmain
+
+; Back from main() (this is also the _exit entry)
+
+_exit:  jsr     donelib                 ; Run destructors
+
+; Reload NeoBASIC and cold start it, as the kernel does at power on
+
+        neo_wait
+        neo_call NEO_GROUP_SYSTEM, NEO_SYS_BASIC
+        neo_wait
+        ldx     #$FF
+        txs
+        jmp     ($0000)
+
+; ------------------------------------------------------------------------
+
+.segment        "ONCE"
+
+; Set the C stack to the top of free memory, then run the constructors
+
+init:   lda     #<(__MAIN_START__ + __MAIN_SIZE__ + __STACKSIZE__)
+        ldx     #>(__MAIN_START__ + __MAIN_SIZE__ + __STACKSIZE__)
+        sta     c_sp
+        stx     c_sp+1
+
+; Start with a clear screen (a program run from BASIC would otherwise print
+; over BASIC's screen)
+
+        neo_wait
+        neo_call NEO_GROUP_CONSOLE, NEO_CON_CLEARSCREEN
+
+        jmp     initlib

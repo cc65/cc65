@@ -51,8 +51,9 @@ start of the <tt/CODE/ segment.
 
   <tag/BASIC/
   NeoBASIC is copied into RAM at &dollar;0800, so the default program
-  replaces it. When the program exits, the startup code reloads BASIC from
-  flash and cold starts it.
+  replaces it. When the program exits, the startup code jumps to the
+  kernel's start routine, which reloads BASIC from flash and cold starts it
+  (with the power-on beep).
 
   <tag/Stack/
   The C run-time stack ends at &dollar;FBFF and grows downward. Its size is

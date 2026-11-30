@@ -19,6 +19,7 @@ NEO_PARAMETERS  := $FF04        ; Params[0..7]
 ; ---------------------------------------------------------------------------
 ; Kernel entry points (in RAM at $FC00-$FEFF, vectored from $FFxx)
 
+NEO_KERNELSTART           := $FC00 ; Power-on code: reloads and starts BASIC
 NEO_CHAINBASICONLYPROGRAM := $FFDF
 NEO_CHAINBASICPROGRAM     := $FFE2
 NEO_WRITECHARACTERINLINE  := $FFE5

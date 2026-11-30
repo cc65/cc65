@@ -40,14 +40,13 @@ clearbss        :=      zerobss
 _exit:  jsr     donelib                 ; Run destructors
         jsr     closeall
 
-; Reload NeoBASIC and cold start it, as the kernel does at power on
+; Reload NeoBASIC and cold start it. The reload copies BASIC over this code,
+; so it can't be done from here; the kernel's start routine does it instead.
+; Jump there directly, not through the reset vector, which the emulator
+; overwrites with the program's start address when it loads a .neo file.
 
         neo_wait
-        neo_call NEO_GROUP_SYSTEM, NEO_SYS_BASIC
-        neo_wait
-        ldx     #$FF
-        txs
-        jmp     ($0000)
+        jmp     NEO_KERNELSTART
 
 ; ------------------------------------------------------------------------
 

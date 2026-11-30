@@ -7,6 +7,7 @@
 ;
 
         .export         _exit
+        .export         neo_closeall
         .export         __STARTUP__ : absolute = 1      ; Mark as startup
 
         .import         callmain, initlib, donelib, zerobss
@@ -76,6 +77,7 @@ init:   lda     #<(__MAIN_START__ + __MAIN_SIZE__ + __STACKSIZE__)
 
 ; Close all file channels
 
+neo_closeall:
 closeall:
         neo_wait
         lda     #$FF

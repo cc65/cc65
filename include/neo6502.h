@@ -175,6 +175,26 @@ struct __neo6502 {
 #define NEO_CTL_COUNT           2
 #define NEO_CTL_READ            3
 
+/* Masks for joy_read (the firmware's controller bits) */
+#define JOY_LEFT_MASK           0x01
+#define JOY_RIGHT_MASK          0x02
+#define JOY_UP_MASK             0x04
+#define JOY_DOWN_MASK           0x08
+#define JOY_BTN_1_MASK          0x10    /* A */
+#define JOY_BTN_2_MASK          0x20    /* B */
+#define JOY_BTN_3_MASK          0x40    /* X */
+#define JOY_BTN_4_MASK          0x80    /* Y */
+
+#define JOY_BTN_A_MASK          JOY_BTN_1_MASK
+#define JOY_BTN_B_MASK          JOY_BTN_2_MASK
+#define JOY_BTN_X_MASK          JOY_BTN_3_MASK
+#define JOY_BTN_Y_MASK          JOY_BTN_4_MASK
+
+#define JOY_BTN_A(v)            ((v) & JOY_BTN_A_MASK)
+#define JOY_BTN_B(v)            ((v) & JOY_BTN_B_MASK)
+#define JOY_BTN_X(v)            ((v) & JOY_BTN_X_MASK)
+#define JOY_BTN_Y(v)            ((v) & JOY_BTN_Y_MASK)
+
 /* Group 8: Sound */
 #define NEO_SND_RESET           1
 #define NEO_SND_RESETCHANNEL    2
@@ -207,6 +227,27 @@ struct __neo6502 {
 #define COLOR_PURPLE            COLOR_MAGENTA
 #define COLOR_GRAY1             COLOR_DARKGREY
 #define COLOR_GRAY3             COLOR_LIGHTGREY
+
+/* TGI colours (the default palette of the neo320-16 driver) */
+#define TGI_COLOR_BLACK         COLOR_BLACK
+#define TGI_COLOR_RED           COLOR_RED
+#define TGI_COLOR_GREEN         COLOR_GREEN
+#define TGI_COLOR_YELLOW        COLOR_YELLOW
+#define TGI_COLOR_BLUE          COLOR_BLUE
+#define TGI_COLOR_MAGENTA       COLOR_MAGENTA
+#define TGI_COLOR_CYAN          COLOR_CYAN
+#define TGI_COLOR_WHITE         COLOR_WHITE
+#define TGI_COLOR_SOLIDBLACK    COLOR_SOLIDBLACK
+#define TGI_COLOR_DARKGREY      COLOR_DARKGREY
+#define TGI_COLOR_DARKGREEN     COLOR_DARKGREEN
+#define TGI_COLOR_ORANGE        COLOR_ORANGE
+#define TGI_COLOR_DARKORANGE    COLOR_DARKORANGE
+#define TGI_COLOR_BROWN         COLOR_BROWN
+#define TGI_COLOR_PINK          COLOR_PINK
+#define TGI_COLOR_LIGHTGREY     COLOR_LIGHTGREY
+#define TGI_COLOR_PURPLE        COLOR_PURPLE
+#define TGI_COLOR_GRAY1         COLOR_GRAY1
+#define TGI_COLOR_GRAY3         COLOR_GRAY3
 
 /* Key codes returned by cgetc() */
 #define CH_CURS_LEFT            0x01
@@ -242,6 +283,17 @@ struct __neo6502 {
 #define NEO_CH_REVERSE          0x18
 #define NEO_CH_INK              0x80    /* + colour: set ink */
 #define NEO_CH_PAPER            0x90    /* + colour: set paper */
+
+
+
+/*****************************************************************************/
+/*                                   Code                                    */
+/*****************************************************************************/
+
+
+
+void waitvsync (void);
+/* Wait for the start of the next frame */
 
 
 

@@ -130,6 +130,37 @@ NEO_FIOERR_NO_FILESYSTEM  = $35
 NEO_FIOERR_NOT_ENOUGH_CORE = $43
 NEO_FIOERR_TOO_MANY_FILES = $44
 
+; Group 5: Graphics
+NEO_GFX_SETDEFAULTS  = 1        ; P0 = and, P1 = or, P2 = fill, P3 = extent, P4 = flip
+NEO_GFX_LINE         = 2        ; P0..3 = x1,y1, P4..7 = x2,y2
+NEO_GFX_RECT         = 3        ; P0..3 = x1,y1, P4..7 = x2,y2
+NEO_GFX_ELLIPSE      = 4        ; P0..3 = x1,y1, P4..7 = x2,y2
+NEO_GFX_PIXEL        = 5        ; P0..3 = x,y
+NEO_GFX_TEXT         = 6        ; P0..3 = x,y, P4,5 = length-prefixed string
+NEO_GFX_SETPALETTE   = 32       ; P0 = index, P1..3 = r,g,b
+NEO_GFX_READPIXEL    = 33       ; P0..3 = x,y -> P0 = colour
+NEO_GFX_RESETPALETTE = 34
+NEO_GFX_FRAMECOUNT   = 37       ; -> P0..3 = frames since power on
+NEO_GFX_GETPALETTE   = 38       ; P0 = index -> P1..3 = r,g,b
+NEO_GFX_SETCOLOR     = 64       ; P0 = colour
+NEO_GFX_SETSOLID     = 65       ; P0 = 1 to fill shapes
+NEO_GFX_SETDRAWSIZE  = 66       ; P0 = scale for text and images
+
+; Group 7: Controller
+NEO_CTL_READDEFAULT  = 1        ; -> P0 = buttons (keyboard and all pads)
+NEO_CTL_COUNT        = 2        ; -> P0 = number of gamepads
+NEO_CTL_READ         = 3        ; P0 = controller (0 = keyboard) -> P0..3
+
+; Controller buttons
+NEO_CTL_LEFT         = $01
+NEO_CTL_RIGHT        = $02
+NEO_CTL_UP           = $04
+NEO_CTL_DOWN         = $08
+NEO_CTL_A            = $10
+NEO_CTL_B            = $20
+NEO_CTL_X            = $40
+NEO_CTL_Y            = $80
+
 ; ---------------------------------------------------------------------------
 ; Console control codes
 

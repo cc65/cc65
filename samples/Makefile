@@ -412,8 +412,13 @@ EXELIST_sim65c02 = $(EXELIST_sim6502)
 EXELIST_neo6502 = \
         ascii        \
         checkversion \
+        gunzip65     \
         hello        \
-        sieve
+        joydemo      \
+        mandelbrot   \
+        sieve        \
+        tgidemo      \
+        tinyshell
 
 EXELIST_rp6502 = \
         notavailable

@@ -91,11 +91,61 @@ In assembly, the <tt/neo_wait/ and <tt/neo_call/ macros do the same.
 
 
 
+<sect>Loadable drivers<p>
+
+The names in the parentheses denote the symbols to be used for static linking
+of the drivers. To load a driver at run time, copy its file from
+<tt>target/neo6502/drv</tt> to the storage device.
+
+<sect1>Graphics drivers<p>
+
+The default drivers, <tt/tgi_stddrv (tgi_static_stddrv)/, point to
+<tt/neo320-16.tgi (neo320_16_tgi)/.
+
+<descrip>
+  <tag><tt/neo320-16.tgi (neo320_16_tgi)/</tag>
+  This driver features a resolution of 320 across and 240 down with 16
+  colors, drawn with the firmware's graphics API. The palette maps the 16
+  TGI colors to firmware color numbers; the default is the firmware's first
+  16 colors, so <tt/TGI_COLOR_xxx/ match <tt/COLOR_xxx/.
+
+  The console shares the screen, so <tt/tgi_init()/ and <tt/tgi_done()/
+  clear it. The system font is 6x8 pixels, and is always drawn unscaled and
+  horizontally (as on the other platforms, the TGI kernel only scales vector
+  fonts).
+</descrip><p>
+
+<sect1>Extended memory drivers<p>
+
+No extended memory drivers are available for the Neo6502.
+
+<sect1>Joystick drivers<p>
+
+The default drivers, <tt/joy_stddrv (joy_static_stddrv)/, point to
+<tt/neo6502-std.joy (neo6502_std_joy)/.
+
+<descrip>
+  <tag><tt/neo6502-std.joy (neo6502_std_joy)/</tag>
+  Supports 5 joysticks. Joystick 0 (<tt/JOY_1/) is the firmware's default
+  controller: the keyboard (cursor keys or WASD, with ZXCV or OPKL as the
+  buttons) and every USB gamepad. Joysticks 1 to 4 are the USB gamepads, one
+  each; a gamepad that isn't plugged in reads as 0. There are four buttons,
+  A, B, X and Y (<tt/JOY_BTN_1/ to <tt/JOY_BTN_4/).
+</descrip><p>
+
+<sect1>Mouse drivers<p>
+
+No mouse drivers are available for the Neo6502 yet.
+
+<sect1>RS232 device drivers<p>
+
+No serial drivers are available for the Neo6502 yet.
+
+
+
 <sect>Limitations<p>
 
 <itemize>
-<item>There is no real-time clock, so <tt/time()/ is not supported.
-<item>There are no TGI, joystick, mouse, or serial drivers yet.
 <item>The console font has no graphic characters, so the conio line drawing
       constants (<tt/CH_HLINE/, <tt/CH_ULCORNER/, ...) are plain ASCII.
 <item><tt/bordercolor()/ does nothing, as the Neo6502 has no border.
@@ -164,10 +214,25 @@ On exit the program restarts NeoBASIC, which clears the screen, so
 <tt/doesclrscrafterexit()/ returns 1. Programs that show results before they
 end should wait for a key first.
 
-<sect1>Clock<p>
+<sect1>Running another program<p>
+
+<tt/exec()/ loads and runs another NEO program, which replaces the current
+one. The file is checked first, so a missing file (<tt/ENOENT/) or one that
+is not a runnable NEO program (<tt/ENOEXEC/) returns -1 with the current
+program still running. Otherwise the destructors run and all files are
+closed before the new program is loaded. The command line argument is
+ignored.
+
+<sect1>Clock and time<p>
 
 <tt/clock()/ reads the firmware's 100&nbsp;Hz timer, so <tt/CLOCKS_PER_SEC/
 is 100.
+
+There is no real-time clock. <tt/time()/ and <tt/clock_gettime()/ return the
+100&nbsp;Hz timer plus an offset, which starts at 1970-01-01 00:00:00 when the
+Neo6502 is switched on, and is set with <tt/clock_settime()/.
+
+<tt/waitvsync()/ waits for the start of the next frame.
 
 
 

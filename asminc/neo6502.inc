@@ -161,6 +161,13 @@ NEO_CTL_B            = $20
 NEO_CTL_X            = $40
 NEO_CTL_Y            = $80
 
+; Group 11: Mouse
+NEO_MSE_SETPOS       = 1        ; P0,1 = x, P2,3 = y
+NEO_MSE_SHOWCURSOR   = 2        ; P0 = 0 to hide, else show
+NEO_MSE_STATE        = 3        ; -> P0,1 = x, P2,3 = y, P4 = buttons, P5 = wheel
+NEO_MSE_PRESENT      = 4        ; -> P0 = non-zero if there is a mouse
+NEO_MSE_SELECTCURSOR = 5        ; P0 = cursor
+
 ; ---------------------------------------------------------------------------
 ; Console control codes
 

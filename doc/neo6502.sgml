@@ -135,7 +135,18 @@ The default drivers, <tt/joy_stddrv (joy_static_stddrv)/, point to
 
 <sect1>Mouse drivers<p>
 
-No mouse drivers are available for the Neo6502 yet.
+The default drivers, <tt/mouse_stddrv (mouse_static_stddrv)/, point to
+<tt/neo6502-std.mou (neo6502_std_mou)/.
+
+<descrip>
+  <tag><tt/neo6502-std.mou (neo6502_std_mou)/</tag>
+  Supports a USB mouse, with three buttons (<tt/MOUSE_BTN_LEFT/,
+  <tt/MOUSE_BTN_RIGHT/ and <tt/MOUSE_BTN_MIDDLE/). The firmware tracks the
+  position in screen pixels and draws the cursor itself, so the driver
+  doesn't need interrupts, and <tt/mouse_def_callbacks/ only show and hide
+  the firmware's cursor. <tt/mouse_install()/ fails with
+  <tt/MOUSE_ERR_NO_DEVICE/ if no mouse is plugged in.
+</descrip><p>
 
 <sect1>RS232 device drivers<p>
 
@@ -149,6 +160,10 @@ No serial drivers are available for the Neo6502 yet.
 <item>The console font has no graphic characters, so the conio line drawing
       constants (<tt/CH_HLINE/, <tt/CH_ULCORNER/, ...) are plain ASCII.
 <item><tt/bordercolor()/ does nothing, as the Neo6502 has no border.
+<item>The console has no reverse video, so <tt/revers()/ swaps the ink and
+      paper colors.
+<item>There are no <tt/cpeekc()/, <tt/cpeekcolor()/, <tt/cpeekrevers()/ or
+      <tt/cpeeks()/ functions.
 </itemize>
 
 

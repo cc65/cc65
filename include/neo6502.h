@@ -195,6 +195,9 @@ struct __neo6502 {
 #define JOY_BTN_X(v)            ((v) & JOY_BTN_X_MASK)
 #define JOY_BTN_Y(v)            ((v) & JOY_BTN_Y_MASK)
 
+/* Mouse middle button (MOUSE_BTN_LEFT and MOUSE_BTN_RIGHT are in mouse.h) */
+#define MOUSE_BTN_MIDDLE        0x02
+
 /* Group 8: Sound */
 #define NEO_SND_RESET           1
 #define NEO_SND_RESETCHANNEL    2

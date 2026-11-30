@@ -39,6 +39,7 @@ the [cc65 web site](https://cc65.github.io):
 | MOS Technology, Inc.    | KIM-1                               |
 | NEC                     | PC Engine (PCE)                     |
 | Rumbledethumps          | Picocomputer 6502 (RP6502)          |
+| Olimex                  | Neo6502                             |
 | Watara                  | Watara/QuickShot Supervision        |
 | Synertek                | SYM-1                               |
 | USSR                    | Agat-7/9                            |
@@ -77,6 +78,7 @@ enhanced by James E. Hendrix.
 * [Wayne Parham](https://github.com/WayneParham): Sym-1 target
 * [Dave Plummer](https://github.com/davepl): KIM-1 target
 * [Rumbledethumps](https://github.com/rumbledethumps): RP6502 target
+* [SlithyMatt](https://github.com/SlithyMatt): Neo6502 target
 
 *(The above list is incomplete, if you feel left out - please speak up or add yourself in a PR)*
 

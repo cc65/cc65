@@ -59,7 +59,7 @@ static o65_option_t * o65_option_alloc(value_t type, value_t size)
     do { \
         if (_var < 0) { \
             fprintf(stderr, PRGNAME ": Error while reading " #_var "\n"); \
-            return _var; \
+            exit(1); \
         } \
     } while (0)
 
@@ -68,55 +68,55 @@ static o65_option_t * o65_option_alloc(value_t type, value_t size)
         CHECK_NO_ERROR(_var); \
         if (!(_condition)) { \
             fprintf(stderr, PRGNAME ": " _text " --- " #_condition ", has value %llu = 0x%04llX\n", (value_t) _var, (value_t) _var); \
-            return 11; \
+            exit(1); \
         } \
     } \
     while (0)
 
 
-static size_t file_read_1_byte(file_t * file)
+static value_t file_read_1_byte(file_t * file)
 {
     unsigned char byte = 0;
 
-    size_t status = file_read_n_byte(file, &byte, 1);
+    value_t status = file_read_n_byte(file, &byte, 1);
     CHECK_NO_ERROR(status);
 
     return byte;
 }
 
-static size_t file_read_2_byte(file_t * file)
+static value_t file_read_2_byte(file_t * file)
 {
-    size_t byte1 = file_read_1_byte(file);
+    value_t byte1 = file_read_1_byte(file);
     if (byte1 < 0) return byte1;
 
-    size_t byte2 = file_read_1_byte(file);
+    value_t byte2 = file_read_1_byte(file);
     if (byte2 < 0) return byte2;
 
     return byte1 | (byte2 << 8);
 }
 
-static size_t file_read_4_byte(file_t * file)
+static value_t file_read_4_byte(file_t * file)
 {
-    size_t word1 = file_read_2_byte(file);
+    value_t word1 = file_read_2_byte(file);
     if (word1 < 0) return word1;
 
-    size_t word2 = file_read_2_byte(file);
+    value_t word2 = file_read_2_byte(file);
     if (word2 < 0) return word2;
 
     return word1 | (word2 << 16);
 }
 
-static size_t file_read_word(file_t * file)
+static value_t file_read_word(file_t * file)
 {
     return file_read_2_byte(file);
 }
 
-static size_t file_read_dword(file_t * file)
+static value_t file_read_dword(file_t * file)
 {
     return file_read_4_byte(file);
 }
 
-static size_t file_read_size(file_t * file)
+static value_t file_read_size(file_t * file)
 {
     if (o65_param.size_is_dword) {
         return file_read_4_byte(file);
@@ -126,7 +126,7 @@ static size_t file_read_size(file_t * file)
     }
 }
 
-static size_t file_read_string(file_t * file, const char ** string)
+static value_t file_read_string(file_t * file, const char ** string)
 {
     const int max_len = 0x10000;
     int i;
@@ -136,7 +136,7 @@ static size_t file_read_string(file_t * file, const char ** string)
     *string = s;
 
     for (i = 0; i < max_len; ++i) {
-        size_t ch = file_read_1_byte(file);
+        value_t ch = file_read_1_byte(file);
         CHECK_NO_ERROR(ch);
 
         s[i] = ch;
@@ -146,7 +146,7 @@ static size_t file_read_string(file_t * file, const char ** string)
 
     if (i >= max_len) {
         fprintf(stderr, "String exceeds maximum size of 0x%08X.", max_len);
-        return 5;
+        exit(1);
     }
 
     return 0;
@@ -167,7 +167,7 @@ enum {
 
 static int o65file_header_read_mode(file_t * o65_file)
 {
-    size_t mode = file_read_word(o65_file);
+    value_t mode = file_read_word(o65_file);
     CHECK_NO_ERROR(mode);
 
     o65_param.cpu_is_65816   = mode & O65_MODE_BITMASK_CPU;
@@ -227,16 +227,15 @@ static const char * get_o65_os_version_string(o65_option_t * option)
 {
     int os = option->data[0];
 
-    static char s[200];
-
     if (os < O65_OS__FIRST || os > O65_OS__LAST) {
+        static char s[200];
+
         snprintf(s, sizeof s, "unknown os 0x%02X", os);
+        return s;
     }
     else {
         return o65_os_string[os - O65_OS__FIRST];
     }
-
-    return s;
 }
 
 static const char * get_o65_reloc_typebyte_string(uint8_t typebyte) {
@@ -285,7 +284,7 @@ static int o65file_header_read_options(file_t * o65_file)
 
         if (option_len < 2) {
             fprintf(stderr, "Got option 0x%02llX with length %llu (0x%04llX), this is not allowed\n", option_type, option_len, option_len);
-            exit(4);
+            exit(1);
         }
 
         int status = file_read_n_byte(o65_file, option->data, option_len - 2);
@@ -310,12 +309,12 @@ static int o65file_header_read_options(file_t * o65_file)
 static int o65file_read_header(file_t * o65_file)
 {
 
-    size_t marker1;
-    size_t marker2;
-    size_t magic1;
-    size_t magic2;
-    size_t magic3;
-    size_t version;
+    value_t marker1;
+    value_t marker2;
+    value_t magic1;
+    value_t magic2;
+    value_t magic3;
+    value_t version;
 
     int    status;
 
@@ -344,7 +343,7 @@ static int o65file_read_header(file_t * o65_file)
     return status;
 }
 
-static int o65file_read_segment(file_t * o65_file, uint8_t ** data, size_t length)
+static int o65file_read_segment(file_t * o65_file, uint8_t ** data, value_t length)
 {
     uint8_t * p = my_alloc(1, length);
 
@@ -388,12 +387,12 @@ static int o65file_read_externals(file_t * o65_file)
     return 0;
 }
 
-static int o65file_read_relocation(file_t * o65_file, size_t base, o65_relocation_t ** next_relocation_entry)
+static int o65file_read_relocation(file_t * o65_file, value_t base, o65_relocation_t ** next_relocation_entry)
 {
     --base;
 
     while (1) {
-        size_t ch;
+        value_t ch;
 
         o65_relocation_t * relocation_entry = my_alloc(1, sizeof * relocation_entry);
 
@@ -578,12 +577,12 @@ int main(int argc, char **argv)
 {
     if (argc < 2) {
         fprintf(stderr, PRGNAME ": Please give the o65 file to check!\n");
-        return 1;
+        exit(1);
     }
 
     if (argc > 3) {
         fprintf(stderr, PRGNAME ": Too many parameter given\n");
-        return 2;
+        exit(1);
     }
 
     return check_o65file(argv[1], argv[2]);

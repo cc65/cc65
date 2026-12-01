@@ -40,7 +40,7 @@ char * o65_os_string[] = {
     "OpenCBM floppy module"
 };
 
-static o65_option_t * o65_option_alloc(uint8_t type, size_t size)
+static o65_option_t * o65_option_alloc(value_t type, value_t size)
 {
     o65_option_t * p = NULL;
 
@@ -67,7 +67,7 @@ static o65_option_t * o65_option_alloc(uint8_t type, size_t size)
     do { \
         CHECK_NO_ERROR(_var); \
         if (!(_condition)) { \
-            fprintf(stderr, PRGNAME ": " _text " --- " #_condition ", has value %zu = 0x%04zX\n", (size_t) _var, (size_t) _var); \
+            fprintf(stderr, PRGNAME ": " _text " --- " #_condition ", has value %llu = 0x%04llX\n", (value_t) _var, (value_t) _var); \
             return 11; \
         } \
     } \
@@ -230,10 +230,10 @@ static const char * get_o65_os_version_string(o65_option_t * option)
     static char s[200];
 
     if (os < O65_OS__FIRST || os > O65_OS__LAST) {
-        sprintf(s, "unknown os 0x%02X", os);
+        snprintf(s, sizeof s, "unknown os 0x%02X", os);
     }
     else {
-        strcpy(s, o65_os_string[os - O65_OS__FIRST]);
+        return o65_os_string[os - O65_OS__FIRST];
     }
 
     return s;
@@ -269,8 +269,8 @@ static const char * get_o65_reloc_segmentid_string(uint8_t segmentid) {
 
 static int o65file_header_read_options(file_t * o65_file)
 {
-    size_t option_len = 1;
-    size_t option_type;
+    value_t option_len = 1;
+    value_t option_type;
 
     while (option_len > 0) {
         option_len = file_read_1_byte(o65_file);
@@ -284,7 +284,7 @@ static int o65file_header_read_options(file_t * o65_file)
         o65_option_t * option = o65_option_alloc(option_type, option_len);
 
         if (option_len < 2) {
-            fprintf(stderr, "Got option 0x%02zX with length %zu (0x%04zX), this is not allowed\n", option_type, option_len, option_len);
+            fprintf(stderr, "Got option 0x%02llX with length %llu (0x%04llX), this is not allowed\n", option_type, option_len, option_len);
             exit(4);
         }
 
@@ -294,11 +294,11 @@ static int o65file_header_read_options(file_t * o65_file)
 #if VERBOSE
         switch (option->type) {
             case O65_OPTION_FILENAME:    fprintf(stderr, "Filename:      %s\n", option->data); break;
-            case O65_OPTION_OS:          fprintf(stderr, "OS:            %s (0x%02zX)\n", get_o65_os_version_string(option), option->data[0]); break;
+            case O65_OPTION_OS:          fprintf(stderr, "OS:            %s (0x%02X)\n", get_o65_os_version_string(option), option->data[0]); break;
             case O65_OPTION_ASSEMBLER:   fprintf(stderr, "Assembler:     %s\n", option->data); break;
             case O65_OPTION_AUTHOR:      fprintf(stderr, "Author:        %s\n", option->data); break;
             case O65_OPTION_CREATE_DATE: fprintf(stderr, "Creation date: %s\n", option->data); break;
-            default:                     fprintf(stderr, "Unknown option 0x%02zX", option->type); break;
+            default:                     fprintf(stderr, "Unknown option 0x%02llX", option->type); break;
         }
 #endif // VERBOSE
     }
@@ -461,16 +461,16 @@ static int o65file_read_relocation(file_t * o65_file, size_t base, o65_relocatio
             char low_offset_text[80] = "";
 
             if (relocation_entry->has_index) {
-                snprintf(index_text, sizeof index_text - 1, ", index = %zd", relocation_entry->index);
+                snprintf(index_text, sizeof index_text - 1, ", index = %lld", relocation_entry->index);
                 index_text[sizeof index_text - 1] = 0;
             }
 
             if (relocation_entry->has_low_offset) {
-                snprintf(low_offset_text, sizeof low_offset_text - 1, ", low_offset = 0x%0*zX", relocation_entry->is_low_offset_16bit ? 4 : 2, relocation_entry->low_offset);
+                snprintf(low_offset_text, sizeof low_offset_text - 1, ", low_offset = 0x%0*llX", relocation_entry->is_low_offset_16bit ? 4 : 2, relocation_entry->low_offset);
                 low_offset_text[sizeof low_offset_text - 1] = 0;
             }
 
-            VERBOSE_FPRINTF(stderr, "- reloc: count = %u, base 0x%04zX, type = %s (0x%02zX), segment = %s (0x%02zX)%s%s\n",
+            VERBOSE_FPRINTF(stderr, "- reloc: count = %u, base 0x%04llX, type = %s (0x%02llX), segment = %s (0x%02llX)%s%s\n",
                     relocation_entry->raw_data_size,
                     relocation_entry->base,
                     get_o65_reloc_typebyte_string(relocation_entry->typebyte), relocation_entry->typebyte,
@@ -529,7 +529,7 @@ static int o65file_read_globals(file_t * o65_file)
         CHECK_NO_ERROR(o65_param.globals[i].value);
 
         VERBOSE_FPRINTF(stderr,
-                "- %-20s, segmentid = 0x%02X, value = 0x%0*zX\n",
+                "- %-20s, segmentid = 0x%02X, value = 0x%0*llX\n",
                 o65_param.globals[i].name,
                 o65_param.globals[i].segmentid,
                 o65_param.size_is_dword ? 8 : 4,

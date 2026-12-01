@@ -503,7 +503,6 @@ int o65_check_reference(file_t * o65_file, const char * filename)
         if (arguments_count < 0) break;
         if (arguments_count == 0) continue;
 
-#if 1
         if (arguments_count == 0) break;
 
         reference_command cmd = get_command_from_string(commandline_elements[0]);
@@ -518,40 +517,6 @@ int o65_check_reference(file_t * o65_file, const char * filename)
             fprintf(stderr, "Unrecognized command %s.\n", commandline_elements[0]);
             return 1;
         }
-#else
-        if ((inputline[0] == 0) || inputline[0] == '#' || inputline[0] == '\r') continue;
-
-        char * command_string = inputline;
-        char * argument = NULL;
-
-        char * delimiter = strchr(command_string, ' ');
-        if (!delimiter) {
-            delimiter = strchr(command_string, ':');
-        }
-
-        if (delimiter) {
-            *delimiter = 0;
-
-            argument = string_trim(delimiter + 1);
-
-            if (delimiter > command_string && delimiter[-1] == ':') delimiter[-1] = 0;
-        }
-
-        if (*command_string == '\n') continue;
-
-        reference_command cmd = get_command_from_string(command_string);
-
-        if (cmd != CMD_UNKNOWN) {
-            VERBOSE_FPRINTF(stderr, "Recognized command %s.\n", CMD_STRINGS[cmd]);
-
-            int status = reference_process_cmd(cmd, argument);
-            if (status != 0) return status;
-        }
-        else {
-            fprintf(stderr, "Unrecognized command %s.\n", command_string);
-            return 1;
-        }
-#endif
 
     } while (!feof(reference_file));
 

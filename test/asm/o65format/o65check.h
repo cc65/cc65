@@ -20,6 +20,8 @@
 
 typedef struct file_s file_t;
 
+typedef int64_t value_t;
+
 typedef
 enum {
     O65_6502_GENERIC     = 0x00,
@@ -90,22 +92,22 @@ enum {
 typedef struct {
     const char * name;
     uint8_t      segmentid;
-    size_t       value;
+    value_t      value;
 } o65_global_t;
 
 typedef
 struct o65_relocation_s {
     struct o65_relocation_s * next;
-    size_t                    base;
-    size_t                    typebyte;
-    size_t                    segmentid;
+    value_t                   base;
+    value_t                   typebyte;
+    value_t                   segmentid;
     int                       has_index;
-    size_t                    index;
+    value_t                   index;
     int                       has_low_offset;
     int                       is_low_offset_16bit;
-    size_t                    low_offset;
+    value_t                   low_offset;
 
-    size_t                    raw_data_size;
+    value_t                   raw_data_size;
     uint8_t *                 raw_data;
 } o65_relocation_t;
 
@@ -121,15 +123,15 @@ struct o65_param_s {
     o65_cpu2_e         cpu2;
     o65_align_e        align;
 
-    size_t             tbase;
-    size_t             tlen;
-    size_t             dbase;
-    size_t             dlen;
-    size_t             bbase;
-    size_t             blen;
-    size_t             zbase;
-    size_t             zlen;
-    size_t             stack;
+    value_t            tbase;
+    value_t            tlen;
+    value_t            dbase;
+    value_t            dlen;
+    value_t            bbase;
+    value_t            blen;
+    value_t            zbase;
+    value_t            zlen;
+    value_t            stack;
 
     o65_option_t *     options;
 
@@ -139,10 +141,10 @@ struct o65_param_s {
     o65_relocation_t * text_relocation;
     o65_relocation_t * data_relocation;
 
-    size_t             externals_count;
+    value_t            externals_count;
     const char **      externals;
 
-    size_t             globals_count;
+    value_t            globals_count;
     o65_global_t *     globals;
 
 } o65_param_t;
@@ -158,15 +160,14 @@ enum {
 };
 
 
-void * my_alloc(size_t member, size_t size);
+void * my_alloc(value_t member, value_t size);
 
 file_t * file_open(const char * const filename);
 void file_close(file_t * file);
 
-size_t file_read_n_byte(file_t * file, uint8_t * data, size_t count);
+value_t file_read_n_byte(file_t * file, uint8_t * data, value_t count);
 void * file_get_pointer_to_current(file_t * file);
 
 int o65_check_reference(file_t * o65_file, const char * filename);
 
 #endif
-

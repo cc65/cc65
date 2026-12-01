@@ -24,7 +24,7 @@ struct file_s {
     uint8_t data[];
 };
 
-void * my_alloc(size_t member, size_t size)
+void * my_alloc(value_t member, value_t size)
 {
     void * p = calloc(member, size);
     if (!p) {
@@ -71,7 +71,7 @@ error:
     return NULL;
 }
 
-size_t file_read_n_byte(file_t * file, uint8_t * data, size_t count)
+value_t file_read_n_byte(file_t * file, uint8_t * data, value_t count)
 {
     assert(file->readpointer < file->length);
 

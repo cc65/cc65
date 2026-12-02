@@ -2533,6 +2533,15 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
             /* Both operands are numeric constant, remove the generated code */
             RemoveCode (&Mark1);
 
+            /* Apply the usual arithmetic conversions first */
+            if (IsClassInt (Expr->Type) && IsClassInt (Expr2.Type)) {
+                const Type* CmpType = ArithmeticConvert (Expr->Type, Expr2.Type);
+                Expr->Type  = CmpType;
+                Expr2.Type  = CmpType;
+                LimitExprValue (Expr, 0);
+                LimitExprValue (&Expr2, 0);
+            }
+
             /* Determine if this is a signed or unsigned compare */
             if (IsClassInt (Expr->Type) && IsSignSigned (Expr->Type) &&
                 IsClassInt (Expr2.Type) && IsSignSigned (Expr2.Type)) {

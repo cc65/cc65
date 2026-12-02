@@ -29,6 +29,8 @@
 ;   Select/Start are ignored
 ;
 
+        .include        "zeropage.inc"
+
         .include        "joy-kernel.inc"
         .include        "joy-error.inc"
         .include        "apple2.inc"
@@ -78,7 +80,6 @@ libref: .addr   $0000
 
 ostype: .res    1               ; Machine type from get_ostype
 value:  .res    1               ; Raw buttons as delivered by the shift register
-temp:   .res    1               ; Scratch
 
 ; ------------------------------------------------------------------------
 
@@ -173,12 +174,12 @@ datline:lda     BUTN2           ; DATA (bit 7, active low)
         lsr
         lsr
         lsr                     ; Right/Left at bit 3/2
-        sta     temp
+        sta     tmp1
 
         lda     value
         and     #%00110000      ; Down/Up already at bit 5/4
-        ora     temp            ; Right/Left/Down/Up complete
-        sta     temp
+        ora     tmp1            ; Right/Left/Down/Up complete
+        sta     tmp1
 
         lda     value
         and     #%00000011      ; B/A at bit 1/0
@@ -188,6 +189,6 @@ datline:lda     BUTN2           ; DATA (bit 7, active low)
         asl
         asl
         asl                     ; B/A at bit 7/6
-        ora     temp            ; Complete button state
+        ora     tmp1            ; Complete button state
         ldx     #>$0000
         rts

@@ -36,6 +36,25 @@ int main(void)
     CHECK(-1 < 0, 1)
     CHECK(-1L < 0, 1)
 
+    /* signed char converts to unsigned int: an unsigned compare */
+    CHECK((signed char)-127 > 65408U, 1)
+    CHECK((signed char)-127 > -128U, 1)
+    CHECK((signed char)-127 == -127U, 1)
+    CHECK((signed char)-127 < -126U, 1)
+
+    /* signed char converts to unsigned long: an unsigned compare */
+    CHECK((signed char)-127 > 65408UL, 1)
+    CHECK((signed char)-127 > -128UL, 1)
+    CHECK((signed char)-127 == -127UL, 1)
+    CHECK((signed char)-127 < -126UL, 1)
+
+    /* pointers always compare as unsigned */
+    CHECK((char*)0xFF81 > (char*)-128, 1)
+    CHECK((char*)0xFF81 == (char*)-127, 1)
+    CHECK((char*)0xFF81 < (char*)-126, 1)
+    CHECK((char*)0xFF81 > (char*)-128U, 1)
+    CHECK((char*)0xFF81 == (char*)-127U, 1)
+
     if (failures) {
         printf("failures: %d\n", failures);
     }

@@ -61,6 +61,8 @@
 #  include <geos.h>
 #elif defined(__LYNX__)
 #  include <lynx.h>
+#elif defined(__NEO6502__)
+#  include <neo6502.h>
 #elif defined(__NES__)
 #  include <nes.h>
 #elif defined(__OSIC1P__)

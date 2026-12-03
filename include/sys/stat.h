@@ -76,6 +76,9 @@ struct stat {
     struct datetime st_mtime;
     struct datetime st_ctime;
     #endif
+    #ifdef __NEO6502__
+    unsigned char   st_attr;        /* Attributes, see NEO_ATTR_xxx */
+    #endif
 };
 
 

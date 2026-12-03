@@ -660,6 +660,7 @@ Here is a description of all the command line options:
   <item>lunix
   <item>lynx
   <item>mega65
+  <item>neo6502
   <item>nes
   <item>osic1p
   <item>pce (PC engine)
@@ -1434,6 +1435,10 @@ The compiler defines several macros at startup:
   <tag><tt>__MEGA65__</tt></tag>
 
   This macro is defined if the target is the Mega 65 (-t mega65).
+
+  <tag><tt>__NEO6502__</tt></tag>
+
+  This macro is defined if the target is the Olimex Neo6502 (-t neo6502).
 
   <tag><tt>__NES__</tt></tag>
 

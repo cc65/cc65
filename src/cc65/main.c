@@ -326,6 +326,10 @@ static void SetSys (const char* Sys)
             DefineNumericMacro ("__RP6502__", 1);
             break;
 
+        case TGT_NEO6502:
+            DefineNumericMacro ("__NEO6502__", 1);
+            break;
+
         case TGT_AGAT:
             DefineNumericMacro ("__AGAT__", 1);
             break;

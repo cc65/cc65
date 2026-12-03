@@ -183,12 +183,9 @@ datline:lda     BUTN2           ; DATA (bit 7, active low)
 
         lda     value
         and     #%00000011      ; B/A at bit 1/0
-        asl
-        asl
-        asl
-        asl
-        asl
-        asl                     ; B/A at bit 7/6
+        lsr
+        ror
+        ror                     ; B/A at bit 7/6
         ora     tmp1            ; Complete button state
         ldx     #>$0000
         rts

@@ -14,7 +14,6 @@
 
 #include "o65check.h"
 
-#include <inttypes.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -67,7 +66,7 @@ static o65_option_t * o65_option_alloc(value_t type, value_t size)
     do { \
         CHECK_NO_ERROR(_var); \
         if (!(_condition)) { \
-            fprintf(stderr, PRGNAME ": " _text " --- " #_condition ", has value %llu = 0x%04llX\n", (value_t) _var, (value_t) _var); \
+            fprintf(stderr, PRGNAME ": " _text " --- " #_condition ", has value %" PRIvalue_t " = 0x%04" PRIvalue_t_hex "\n", (value_t) _var, (value_t) _var); \
             exit(1); \
         } \
     } \
@@ -283,7 +282,7 @@ static int o65file_header_read_options(file_t * o65_file)
         o65_option_t * option = o65_option_alloc(option_type, option_len);
 
         if (option_len < 2) {
-            fprintf(stderr, "Got option 0x%02llX with length %llu (0x%04llX), this is not allowed\n", option_type, option_len, option_len);
+            fprintf(stderr, "Got option 0x%02" PRIvalue_t_hex " with length %" PRIvalue_t " (0x%" PRIvalue_t_hex "), this is not allowed\n", option_type, option_len, option_len);
             exit(1);
         }
 
@@ -297,7 +296,7 @@ static int o65file_header_read_options(file_t * o65_file)
             case O65_OPTION_ASSEMBLER:   fprintf(stderr, "Assembler:     %s\n", option->data); break;
             case O65_OPTION_AUTHOR:      fprintf(stderr, "Author:        %s\n", option->data); break;
             case O65_OPTION_CREATE_DATE: fprintf(stderr, "Creation date: %s\n", option->data); break;
-            default:                     fprintf(stderr, "Unknown option 0x%02llX", option->type); break;
+            default:                     fprintf(stderr, "Unknown option 0x%02X", option->type); break;
         }
 #endif // VERBOSE
     }
@@ -460,16 +459,16 @@ static int o65file_read_relocation(file_t * o65_file, value_t base, o65_relocati
             char low_offset_text[80] = "";
 
             if (relocation_entry->has_index) {
-                snprintf(index_text, sizeof index_text - 1, ", index = %lld", relocation_entry->index);
+                snprintf(index_text, sizeof index_text - 1, ", index = %" PRIvalue_t, relocation_entry->index);
                 index_text[sizeof index_text - 1] = 0;
             }
 
             if (relocation_entry->has_low_offset) {
-                snprintf(low_offset_text, sizeof low_offset_text - 1, ", low_offset = 0x%0*llX", relocation_entry->is_low_offset_16bit ? 4 : 2, relocation_entry->low_offset);
+                snprintf(low_offset_text, sizeof low_offset_text - 1, ", low_offset = 0x%0*" PRIvalue_t_hex, relocation_entry->is_low_offset_16bit ? 4 : 2, relocation_entry->low_offset);
                 low_offset_text[sizeof low_offset_text - 1] = 0;
             }
 
-            VERBOSE_FPRINTF(stderr, "- reloc: count = %u, base 0x%04llX, type = %s (0x%02llX), segment = %s (0x%02llX)%s%s\n",
+            VERBOSE_FPRINTF(stderr, "- reloc: count = %" PRIvalue_t ", base 0x%04" PRIvalue_t_hex ", type = %s (0x%02" PRIvalue_t_hex "), segment = %s (0x%02" PRIvalue_t_hex ")%s%s\n",
                     relocation_entry->raw_data_size,
                     relocation_entry->base,
                     get_o65_reloc_typebyte_string(relocation_entry->typebyte), relocation_entry->typebyte,
@@ -478,8 +477,9 @@ static int o65file_read_relocation(file_t * o65_file, value_t base, o65_relocati
                     low_offset_text);
 
 #if VERBOSE_BYTE_LEVEL
+            VERBOSE_FPRINTF(stderr, "  ");
             for (int i = 0; i < relocation_entry->raw_data_size; ++i) {
-                VERBOSE_FPRINTF(stderr, "  $%02X, ", relocation_entry->raw_data[i]);
+                VERBOSE_FPRINTF(stderr, "$%02X, ", relocation_entry->raw_data[i]);
             }
             VERBOSE_FPRINTF(stderr, "\n");
 #endif
@@ -528,7 +528,7 @@ static int o65file_read_globals(file_t * o65_file)
         CHECK_NO_ERROR(o65_param.globals[i].value);
 
         VERBOSE_FPRINTF(stderr,
-                "- %-20s, segmentid = 0x%02X, value = 0x%0*llX\n",
+                "- %-20s, segmentid = 0x%02X, value = 0x%0*" PRIvalue_t_hex "\n",
                 o65_param.globals[i].name,
                 o65_param.globals[i].segmentid,
                 o65_param.size_is_dword ? 8 : 4,

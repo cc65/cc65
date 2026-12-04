@@ -174,13 +174,13 @@ static int reference_check_reloc_text_or_data(char ** arguments, value_t o65_bas
     o65_relocation_t * reloc_entry = reference_find_relocation_entry(relocation_entries, expected_addr);
 
     if (reloc_entry == NULL) {
-        fprintf(stderr, "Could not find relocation entry for address 0x%04zX.\n", expected_addr);
+        fprintf(stderr, "Could not find relocation entry for address 0x%04" PRIvalue_t_hex ".\n", expected_addr);
         exit(1);
     }
 
 #define CHECK_RELOC_ENTRY_VALUES(_reloc, _expected, _text) \
     if (_reloc != _expected) { \
-        fprintf(stderr, "Expected reloc value %s is wrong: content = %04zX, expected = %04zX\n", \
+        fprintf(stderr, "Expected reloc value %s is wrong: content = %04" PRIvalue_t_hex ", expected = %04" PRIvalue_t_hex "\n", \
                 _text, (value_t) _reloc, (value_t) _expected); \
         error = 1; \
     }
@@ -220,27 +220,27 @@ static int reference_check_reloc_text_or_data_raw(char ** arguments, value_t bas
 
     expected_count = reference_integer_argument(arguments++);
     if (next_relocation_entry->raw_data_size != expected_count) {
-        fprintf(stderr, "Expected data size is wrong: content = %04zX, expected = %04zX\n",
+        fprintf(stderr, "Expected data size is wrong: content = %04" PRIvalue_t_hex ", expected = %04" PRIvalue_t_hex "\n",
                 next_relocation_entry->raw_data_size, expected_count);
         error = 1;
     }
 
     for (int i = 0; i < expected_count; ++i) {
         if (arguments == 0) {
-            fprintf(stderr, "Less data given than the size %zu tells us.\n",
+            fprintf(stderr, "Less data given than the size %" PRIvalue_t " tells us.\n",
                     expected_count);
             exit(1);
         }
 
         value_t expected_value = reference_integer_argument(arguments++);
         if (next_relocation_entry->raw_data[i] != expected_value) {
-            fprintf(stderr, "Relocation data wrong: got 0x%02X, but expected 0x%02zX.\n",
+            fprintf(stderr, "Relocation data wrong: got 0x%02X, but expected 0x%02" PRIvalue_t_hex ".\n",
                     next_relocation_entry->raw_data[i], expected_value);
             error = 1;
         }
     }
     if (arguments == 0) {
-        fprintf(stderr, "More data given than the size %zu tells us.\n",
+        fprintf(stderr, "More data given than the size %" PRIvalue_t " tells us.\n",
                 expected_count);
         exit(1);
     }
@@ -297,7 +297,7 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
                 exit(1);
             }
             if (option->data[0] != value_comp) {
-                fprintf(stderr, "OS does not match: 0x%02zX != 0x%02zX\n", (value_t) option->data[0], value_comp);
+                fprintf(stderr, "OS does not match: 0x%02" PRIvalue_t_hex " != 0x%02" PRIvalue_t_hex "\n", (value_t) option->data[0], value_comp);
                 exit(1);
             }
             break;
@@ -318,7 +318,7 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
         {
             const value_t value_comp = reference_integer_argument(arguments);
             if (o65_param.externals_count != value_comp) {
-                fprintf(stderr, "Count of externals does not match: 0x%02zX != 0x%02zX\n", o65_param.externals_count, value_comp);
+                fprintf(stderr, "Count of externals does not match: 0x%02" PRIvalue_t_hex " != 0x%02" PRIvalue_t_hex "\n", o65_param.externals_count, value_comp);
                 exit(1);
             }
             break;
@@ -339,7 +339,7 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
         {
             const value_t value_comp = reference_integer_argument(arguments);
             if (o65_param.globals_count != value_comp) {
-                fprintf(stderr, "Count of globals does not match: 0x%02zX != 0x%02zX\n", o65_param.globals_count, value_comp);
+                fprintf(stderr, "Count of globals does not match: 0x%02" PRIvalue_t_hex " != 0x%02" PRIvalue_t_hex "\n", o65_param.globals_count, value_comp);
                 exit(1);
             }
             break;

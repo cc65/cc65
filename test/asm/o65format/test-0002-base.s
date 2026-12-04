@@ -1,5 +1,5 @@
         .import IMPORTED
-        .export EXPORTED
+        .export EXPORTED, start, end
 
         jmp EXPORTED
 start:

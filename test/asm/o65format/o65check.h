@@ -14,6 +14,7 @@
 #ifndef O65CHECK_H
 #define O65CHECK_H 1
 
+#include <inttypes.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -21,6 +22,9 @@
 typedef struct file_s file_t;
 
 typedef int64_t value_t;
+
+#define PRIvalue_t PRIu64
+#define PRIvalue_t_hex PRIX64
 
 typedef
 enum {

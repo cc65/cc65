@@ -1,14 +1,15 @@
 #LD65# FILENAME: "test-0010-code_and_data.o65"
 #LD65# OS: 4
 EXTERNALSCOUNT: 1
-#LD65# GLOBALSCOUNT: 5
-#XA65# GLOBALSCOUNT: 7
+GLOBALSCOUNT: 7
 EXTERNAL: "IMPORTED"
 GLOBAL: "EXPORTED"
 GLOBAL: "end"
+GLOBAL: "start"
 GLOBAL: "j"
 GLOBAL: "more_end"
 GLOBAL: "dataref"
+GLOBAL: "VIA"
 
 #           BASE     TYPE   SEG  INDEX LOWER
 #                    0x20:  LOW

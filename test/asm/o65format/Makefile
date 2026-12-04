@@ -69,7 +69,6 @@ $(WORKDIR)/%.o65: %.s $(WORKDIR)/%.ld-o65-ref $(O65CHECK)
 	$(if $(QUIET),echo o65file/$<)
 	$(CA65) --no-utf8 -t none -o $(@:.o65=.o) $<
 	$(LD65) --no-utf8 -C $(<:.s=.config) -o $@ $(@:.o65=.o) none.lib
-	#$(O65CHECK) $@ $(<:.s=.o65-ref)
 	$(O65CHECK) $@ $(WORKDIR)/$(<:.s=.ld-o65-ref)
 
 clean:

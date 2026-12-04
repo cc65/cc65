@@ -43,12 +43,16 @@ O65CHECK = ../../../testwrk/o65check$(EXE)
 CC = gcc
 CFLAGS = -O2
 
-.PHONY: all clean
+.PHONY: all clean xa xa65
 
 O65FILE_REFS := $(wildcard *.o65-ref)
 O65FILE_BINS = $(O65FILE_REFS:%.o65-ref=$(WORKDIR)/%.o65)
 
 all: $(O65FILE_BINS)
+
+.PHONY: xa xa65
+xa xa65:
+	$(MAKE) -f Makefile.xa65
 
 $(WORKDIR):
 	$(call MKDIR,$(WORKDIR))
@@ -58,11 +62,15 @@ $(O65CHECK): o65check.h
 $(O65CHECK): o65check.c o65check_file.c o65check_reference.c | $(WORKDIR)
 	$(CC) $(CFLAGS) -o $@ $^
 
-$(WORKDIR)/%.o65: %.s $(O65CHECK)
+$(WORKDIR)/%.ld-o65-ref: %.o65-ref | $(WORKDIR)
+	sed -e "/^#XA65#/d" < $< | sed -e "s/^#LD65# *//" > $@
+
+$(WORKDIR)/%.o65: %.s $(WORKDIR)/%.ld-o65-ref $(O65CHECK)
 	$(if $(QUIET),echo o65file/$<)
 	$(CA65) --no-utf8 -t none -o $(@:.o65=.o) $<
 	$(LD65) --no-utf8 -C $(<:.s=.config) -o $@ $(@:.o65=.o) none.lib
-	$(O65CHECK) $@ $(<:.s=.o65-ref)
+	#$(O65CHECK) $@ $(<:.s=.o65-ref)
+	$(O65CHECK) $@ $(WORKDIR)/$(<:.s=.ld-o65-ref)
 
 clean:
 	@$(call RMDIR,$(WORKDIR))

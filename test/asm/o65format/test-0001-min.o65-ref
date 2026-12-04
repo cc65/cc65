@@ -1,7 +1,8 @@
-FILENAME: "test-0001-min.o65"
-OS: 4
+#LD65# FILENAME: "test-0001-min.o65"
+#LD65# OS: 4
 EXTERNALSCOUNT: 1
-GLOBALSCOUNT: 0
+#LD65# GLOBALSCOUNT: 0
+#XA65# GLOBALSCOUNT: 2
 EXTERNAL: "IMPORTED"
 
 #           BASE     TYPE   SEG  INDEX LOWER
@@ -9,9 +10,12 @@ EXTERNAL: "IMPORTED"
 #                    0x40:  HIGH
 #                    0x80:  WORD
 
-RELOC_TEXT: 0x0001   0x40   0x00   0      0xAB
-RELOC_TEXT: 0x0003   0x20   0x00   0       -1
-RELOC_TEXT: 0x0005   0x80   0x00   0       -1
+#LD65# RELOC_TEXT: 0x0001   0x40   0x00   0      0xAB
+#XA65# RELOC_TEXT: 0x1001   0x40   0x00   0      0xAB
+#LD65# RELOC_TEXT: 0x0003   0x20   0x00   0       -1
+#XA65# RELOC_TEXT: 0x1003   0x20   0x00   0       -1
+#LD65# RELOC_TEXT: 0x0005   0x80   0x00   0       -1
+#XA65# RELOC_TEXT: 0x1005   0x80   0x00   0       -1
 
 RELOC_TEXT_RAW: 0x05   0x02 0x40 0x00 0x00 0xAB
 RELOC_TEXT_RAW: 0x04   0x02 0x20 0x00 0x00

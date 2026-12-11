@@ -333,7 +333,7 @@ void LeaveGlobalLevel (void)
                 SB_AppendStr (Header, Entry->Name);
                 SB_Terminate (Header);
 
-                PrintSymTable (Entry->V.S.SymTab, DebugTableFile, SB_GetConstBuf (Header));
+                PrintSymTable (Entry->V.S.SymTab, DebugTableFile, "%s", SB_GetConstBuf (Header));
             } while ((Entry = Entry->NextSym));
         }
 
@@ -441,7 +441,7 @@ void LeaveFunctionLevel (void)
         SB_AppendStr (SymbolHeader, ": Symbol table");
         SB_Terminate (SymbolHeader);
 
-        PrintSymTable (SymTab, DebugTableFile, SB_GetConstBuf(SymbolHeader));
+        PrintSymTable (SymTab, DebugTableFile, "%s", SB_GetConstBuf (SymbolHeader));
     }
 
     /* Drop the label table if it is empty */

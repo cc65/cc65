@@ -308,7 +308,6 @@ void LeaveGlobalLevel (void)
     /* Dump the tables if requested */
     if (DebugTableFile) {
         SymEntry* Entry;
-        StrBuf* Header;
 
         PrintSymTable (SymTab0, DebugTableFile, "Global symbol table");
         PrintSymTable (TagTab0, DebugTableFile, "Global tag table");
@@ -323,17 +322,9 @@ void LeaveGlobalLevel (void)
                     continue;
                 }
 
-                Header = NewStrBuf();
-                if(Entry->Flags & SC_STRUCT) {
-                    SB_AppendStr (Header, "SC_STRUCT: ");
-                }
-                else {
-                    SB_AppendStr (Header, "SC_UNION: ");
-                }
-                SB_AppendStr (Header, Entry->Name);
-                SB_Terminate (Header);
-
-                PrintSymTable (Entry->V.S.SymTab, DebugTableFile, SB_GetConstBuf (Header));
+                PrintSymTable (Entry->V.S.SymTab, DebugTableFile, "%s: %s",
+                               (Entry->Flags & SC_STRUCT) ? "SC_STRUCT" : "SC_UNION",
+                               Entry->Name);
             } while ((Entry = Entry->NextSym));
         }
 
@@ -434,14 +425,8 @@ void LeaveFunctionLevel (void)
 
     /* Dump the tables if requested */
     if (DebugTableFile) {
-        StrBuf* SymbolHeader = NewStrBuf();
-
-        SB_AppendStr (SymbolHeader, "SC_FUNC: ");
-        SB_AppendStr (SymbolHeader, CurrentFunc->FuncEntry->AsmName);
-        SB_AppendStr (SymbolHeader, ": Symbol table");
-        SB_Terminate (SymbolHeader);
-
-        PrintSymTable (SymTab, DebugTableFile, SB_GetConstBuf(SymbolHeader));
+        PrintSymTable (SymTab, DebugTableFile, "SC_FUNC: %s: Symbol table",
+                       CurrentFunc->FuncEntry->AsmName);
     }
 
     /* Drop the label table if it is empty */

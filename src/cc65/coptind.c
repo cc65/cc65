@@ -1747,7 +1747,7 @@ unsigned OptSignExtended (CodeSeg* S)
 **      bpl     L2
 **      dex/ldx #$FF
 **
-** provided the C flag isn't used later.
+** provided the C flag isn't used later, and nothing else jumps to L1.
 */
 {
     unsigned Changes = 0;
@@ -1768,6 +1768,7 @@ unsigned OptSignExtended (CodeSeg* S)
             !CS_RangeHasLabel (S, I+1, 2)           &&
             CE_GetLabelCount (L[3]) == 1            &&
             L[1]->JumpTo == CE_GetLabel (L[3], 0)   &&
+            CL_GetRefCount (L[1]->JumpTo) == 1      &&
             (L[1]->Info & OF_CBRA) != 0             &&
             GetBranchCond (L[1]->OPC) == BC_PL      &&
             RegValIsKnown (L[2]->RI->Out.RegX)      &&

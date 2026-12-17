@@ -2608,12 +2608,21 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
                 ** Determine the minimum and maximum values
                 */
                 int LeftMin, LeftMax;
+                long RightVal = Expr2.IVal;
                 if (LeftSigned) {
                     LeftMin = -128;
                     LeftMax = 127;
                 } else {
                     LeftMin = 0;
                     LeftMax = 255;
+                }
+
+                /* Unsigned constants with the top bit set can appear negative
+                ** in IVal on hosts with a 32-bit long. Such a value is above
+                ** the entire char range.
+                */
+                if (IsClassInt (Expr2.Type) && !RightSigned && RightVal < 0) {
+                    RightVal = LeftMax + 1;
                 }
 
                 /* Comparing a char against a constant may have a constant
@@ -2624,7 +2633,7 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
                 switch (Tok) {
 
                     case TOK_EQ:
-                        if (Expr2.IVal < LeftMin || Expr2.IVal > LeftMax) {
+                        if (RightVal < LeftMin || RightVal > LeftMax) {
                             ED_MakeConstBool (Expr, 0);
                             WarnConstCompareResult (Expr);
                             goto Done;
@@ -2632,7 +2641,7 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
                         break;
 
                     case TOK_NE:
-                        if (Expr2.IVal < LeftMin || Expr2.IVal > LeftMax) {
+                        if (RightVal < LeftMin || RightVal > LeftMax) {
                             ED_MakeConstBool (Expr, 1);
                             WarnConstCompareResult (Expr);
                             goto Done;
@@ -2640,32 +2649,32 @@ static void hie_compare (const GenDesc* Ops,    /* List of generators */
                         break;
 
                     case TOK_LT:
-                        if (Expr2.IVal <= LeftMin || Expr2.IVal > LeftMax) {
-                            ED_MakeConstBool (Expr, Expr2.IVal > LeftMax);
+                        if (RightVal <= LeftMin || RightVal > LeftMax) {
+                            ED_MakeConstBool (Expr, RightVal > LeftMax);
                             WarnConstCompareResult (Expr);
                             goto Done;
                         }
                         break;
 
                     case TOK_LE:
-                        if (Expr2.IVal < LeftMin || Expr2.IVal >= LeftMax) {
-                            ED_MakeConstBool (Expr, Expr2.IVal >= LeftMax);
+                        if (RightVal < LeftMin || RightVal >= LeftMax) {
+                            ED_MakeConstBool (Expr, RightVal >= LeftMax);
                             WarnConstCompareResult (Expr);
                             goto Done;
                         }
                         break;
 
                     case TOK_GE:
-                        if (Expr2.IVal <= LeftMin || Expr2.IVal > LeftMax) {
-                            ED_MakeConstBool (Expr, Expr2.IVal <= LeftMin);
+                        if (RightVal <= LeftMin || RightVal > LeftMax) {
+                            ED_MakeConstBool (Expr, RightVal <= LeftMin);
                             WarnConstCompareResult (Expr);
                             goto Done;
                         }
                         break;
 
                     case TOK_GT:
-                        if (Expr2.IVal < LeftMin || Expr2.IVal >= LeftMax) {
-                            ED_MakeConstBool (Expr, Expr2.IVal < LeftMin);
+                        if (RightVal < LeftMin || RightVal >= LeftMax) {
+                            ED_MakeConstBool (Expr, RightVal < LeftMin);
                             WarnConstCompareResult (Expr);
                             goto Done;
                         }

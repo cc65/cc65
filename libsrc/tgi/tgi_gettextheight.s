@@ -22,7 +22,7 @@
 
 ; Return the height for the bitmap font
 
-        lda     _tgi_charheight
+        lda     _tgi_charheight+1       ; Integer part of the 8.8 value
         ldx     #0
 @L1:    rts
 

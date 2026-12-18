@@ -3233,13 +3233,19 @@ void g_asr (unsigned flags, unsigned long val)
         switch (flags & CF_TYPEMASK) {
             case CF_CHAR:
                 if (flags & CF_FORCECHAR) {
-                    val &= 7;
+                    /* The char is promoted to int, so wrap the shift count the
+                    ** same way as for an int below.
+                    */
+                    val &= 0x0F;
                     if ((flags & CF_UNSIGNED) != 0) {
                         /* Instead of `val` right shifts, we can also do `9 - val` left rotates
                         ** and a mask.  This saves 3 bytes and 8 cycles for `val == 7` and
                         ** 1 byte and 4 cycles for `val == 6`.
                         */
-                        if (val < 6) {
+                        if (val >= 8) {
+                            /* All bits are shifted out */
+                            AddCodeLine ("lda #$00");
+                        } else if (val < 6) {
                             while (val--) {
                                 AddCodeLine ("lsr a");  /* 1 byte, 2 cycles */
                             }
@@ -3415,11 +3421,20 @@ void g_asl (unsigned flags, unsigned long val)
         switch (flags & CF_TYPEMASK) {
             case CF_CHAR:
                 if ((flags & CF_FORCECHAR) != 0) {
-                    val &= 7;
+                    /* The char is promoted to int, so wrap the shift count the
+                    ** same way as for an int below.
+                    */
+                    val &= 0x0F;
                     /* Large shifts are faster and smaller with ROR.  See g_asr for detailed
                     ** byte and cycle counts.
                     */
-                    if (val < 6) {
+                    if (val >= 8) {
+                        /* All bits are shifted out. Also clear X, which may
+                        ** still hold the sign extension of the old value.
+                        */
+                        AddCodeLine ("lda #$00");
+                        AddCodeLine ("tax");
+                    } else if (val < 6) {
                         while (val--) {
                             AddCodeLine ("asl a");
                         }

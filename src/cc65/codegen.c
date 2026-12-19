@@ -3951,6 +3951,13 @@ void g_lt (unsigned flags, unsigned long val)
                     /* FALLTHROUGH */
 
                 case CF_INT:
+                    if (val == 0x100) {
+                        /* Shortcut: just test the high byte */
+                        AddCodeLine ("txa");
+                        AddCodeLine ("jsr booleq");
+                        return;
+                    }
+
                     /* If the low byte is zero, we must only test the high byte */
                     AddCodeLine ("cpx #$%02X", (unsigned char)(val >> 8));
                     if ((val & 0xFF) != 0) {
@@ -3963,6 +3970,21 @@ void g_lt (unsigned flags, unsigned long val)
                     return;
 
                 case CF_LONG:
+                    if (val == 0x10000) {
+                        /* Shortcut: test the two high bytes */
+                        AddCodeLine ("lda sreg");
+                        AddCodeLine ("ora sreg+1");
+                        AddCodeLine ("jsr booleq");
+                        return;
+                    } else if (val == 0x100) {
+                        /* Shortcut: test the three high bytes */
+                        AddCodeLine ("txa");
+                        AddCodeLine ("ora sreg");
+                        AddCodeLine ("ora sreg+1");
+                        AddCodeLine ("jsr booleq");
+                        return;
+                    }
+
                     /* Do a subtraction */
                     AddCodeLine ("cmp #$%02X", (unsigned char)val);
                     AddCodeLine ("txa");
@@ -4250,14 +4272,10 @@ void g_gt (unsigned flags, unsigned long val)
                         */
                         g_ne (flags, val);
                     } else if (val < 0xFFFF) {
-                        if (val == 0xFF) {
-                            AddCodeLine ("cpx #$00");
-                        } else {
-                            /* Use >= instead of > because the former gives better
-                            ** code on the 6502 than the latter.
-                            */
-                            g_ge (flags, val+1);
-                        }
+                        /* Use >= instead of > because the former gives better
+                        ** code on the 6502 than the latter.
+                        */
+                        g_ge (flags, val+1);
                     } else {
                         /* Never true */
                         Warning ("Condition is never true");
@@ -4284,8 +4302,6 @@ void g_gt (unsigned flags, unsigned long val)
                         ** is easier to optimize.
                         */
                         g_ne (flags, val);
-                    } else if (val == 0xFF) {
-                        AddCodeLine ("cpx #$00");
                     } else if (val < 0xFFFFFFFF) {
                         /* Use >= instead of > because the former gives better
                         ** code on the 6502 than the latter.
@@ -4298,9 +4314,7 @@ void g_gt (unsigned flags, unsigned long val)
                     }
                 } else {
                     /* Signed compare */
-                    if (val == 0xFF) {
-                        AddCodeLine ("cpx #$00");
-                    } else if ((long) val < 0x7FFFFFFF) {
+                    if ((long) val < 0x7FFFFFFF) {
                         g_ge (flags, val+1);
                     } else {
                         /* Never true */
@@ -4371,6 +4385,13 @@ void g_ge (unsigned flags, unsigned long val)
                     /* FALLTHROUGH */
 
                 case CF_INT:
+                    if (val == 0x100) {
+                        /* Shortcut: just test the high byte */
+                        AddCodeLine ("txa");
+                        AddCodeLine ("jsr boolne");
+                        return;
+                    }
+
                     /* Do a subtraction. Condition is true if carry set */
                     AddCodeLine ("cmp #$%02X", (unsigned char)val);
                     AddCodeLine ("txa");
@@ -4381,6 +4402,21 @@ void g_ge (unsigned flags, unsigned long val)
                     return;
 
                 case CF_LONG:
+                    if (val == 0x10000) {
+                        /* Shortcut: test the two high bytes */
+                        AddCodeLine ("lda sreg");
+                        AddCodeLine ("ora sreg+1");
+                        AddCodeLine ("jsr boolne");
+                        return;
+                    } else if (val == 0x100) {
+                        /* Shortcut: test the three high bytes */
+                        AddCodeLine ("txa");
+                        AddCodeLine ("ora sreg");
+                        AddCodeLine ("ora sreg+1");
+                        AddCodeLine ("jsr boolne");
+                        return;
+                    }
+
                     /* Do a subtraction. Condition is true if carry set */
                     AddCodeLine ("cmp #$%02X", (unsigned char)val);
                     AddCodeLine ("txa");

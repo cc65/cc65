@@ -2877,66 +2877,47 @@ void g_div (unsigned flags, unsigned long val)
         /* Check if we can afford using shift instead of multiplication at the
         ** cost of code size */
         if (p2 == 0 || (p2 > 0 && IS_Get (&CodeSizeFactor) >= (Negation ? 200 : 170))) {
-            /* Generate a conditional shift instead */
-            if (p2 > 0) {
-                unsigned int  DoShiftLabel = GetLocalLabel ();
-                unsigned int  EndLabel     = GetLocalLabel ();
-                unsigned long MaskedVal    = Negation ? val : NegatedVal;
+            /* Generate a shift instead */
+            if (p2 > 7 && (flags & (CF_TYPEMASK | CF_FORCECHAR)) == (CF_CHAR | CF_FORCECHAR)) {
+                /* The absolute value of a signed char is always smaller */
+                g_getimmed (flags | CF_ABSOLUTE, 0, 0);
+            } else if (p2 > 0) {
+                unsigned ShiftLabel = GetLocalLabel ();
 
-                /* GitHub #169 - if abs(expr) < abs(val), the result is always 0.
-                ** First, check whether expr >= 0 and skip to the shift if true.
+                /* An arithmetic shift rounds down, but a division must round
+                ** towards zero. This makes a difference for negative values,
+                ** so add abs(val) - 1 to them before doing the shift. Since
+                ** the value is negative, the addition cannot overflow.
+                ** See GitHub #169 and #3074.
                 */
                 switch (flags & CF_TYPEMASK) {
-                case CF_CHAR:
-                    if (flags & CF_FORCECHAR) {
-                        MaskedVal &= 0xFF;
-                        AddCodeLine ("cmp #$00");
-                        AddCodeLine ("bpl %s", LocalLabelName (DoShiftLabel));
+                    case CF_CHAR:
+                        if (flags & CF_FORCECHAR) {
+                            AddCodeLine ("cmp #$00");
+                            break;
+                        }
+                        /* FALLTHROUGH */
+
+                    case CF_INT:
+                        AddCodeLine ("cpx #$00");
                         break;
-                    }
-                    /* FALLTHROUGH */
 
-                case CF_INT:
-                    MaskedVal &= 0xFFFF;
-                    AddCodeLine ("cpx #$00");
-                    AddCodeLine ("bpl %s", LocalLabelName (DoShiftLabel));
-                    break;
+                    case CF_LONG:
+                        AddCodeLine ("ldy sreg+1");
+                        break;
 
-                case CF_LONG:
-                    MaskedVal &= 0xFFFFFFFF;
-                    AddCodeLine ("ldy sreg+1");
-                    AddCodeLine ("bpl %s", LocalLabelName (DoShiftLabel));
-                    break;
-
-                default:
-                    typeerror (flags);
-                    break;
+                    default:
+                        typeerror (flags);
+                        break;
                 }
-                /* Second, check whether expr <= -asb(val) and skip to the
-                ** shift if true. The original content of expr has to be saved
-                ** before the checking comparison and restored after that, as
-                ** the content in Primary register will be destroyed.
-                ** The result of the comparison is a boolean. We can store
-                ** it in the Carry flag with a LSR and branch on it later.
-                */
-                g_save (flags);
-                g_le (flags | CF_UNSIGNED, MaskedVal);
-                AddCodeLine ("lsr a");
-                g_restore (flags);
-                AddCodeLine ("bcs %s", LocalLabelName (DoShiftLabel));
-
-                /* The result is 0. We can just load 0 and skip the shifting. */
-                g_getimmed (flags | CF_ABSOLUTE, 0, 0);
-
-                /* TODO: replace with BEQ? Would it be optimized? */
-                g_jump (EndLabel);
+                AddCodeLine ("bpl %s", LocalLabelName (ShiftLabel));
+                g_inc (flags, (1UL << p2) - 1);
 
                 /* Do the shift. The sign of the result may need to be corrected
                 ** later.
                 */
-                g_defcodelabel (DoShiftLabel);
+                g_defcodelabel (ShiftLabel);
                 g_asr (flags, p2);
-                g_defcodelabel (EndLabel);
             }
 
             /* Negate the result as long as val < 0, even if val == -1 and no

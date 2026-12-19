@@ -97,6 +97,7 @@ typedef enum {
     TGT_GEOS_CBM_PRINTER,
     TGT_GEOS_CBM_INPUT,
     TGT_GEOS_CBM_INPUT128,
+    TGT_NEO6502,
     TGT_COUNT                   /* Number of target systems */
 } target_t;
 

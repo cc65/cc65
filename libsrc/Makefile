@@ -53,6 +53,7 @@ TARGETS = agat         \
           gamate       \
           kim1         \
           lynx         \
+          neo6502      \
           nes          \
           none         \
           osic1p       \

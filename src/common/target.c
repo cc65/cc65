@@ -195,6 +195,7 @@ static const TargetEntry TargetMap[] = {
     {   "lynx",         TGT_LYNX         },
     {   "mega65",       TGT_MEGA65,      },
     {   "module",       TGT_MODULE       },
+    {   "neo6502",      TGT_NEO6502      },
     {   "nes",          TGT_NES          },
     {   "none",         TGT_NONE         },
     {   "osic1p",       TGT_OSIC1P       },
@@ -259,6 +260,7 @@ static const TargetProperties PropertyTable[TGT_COUNT] = {
     { "geos-c-prn",     CPU_6502,       BINFMT_BINARY,      CTNone  },
     { "geos-c-in",      CPU_6502,       BINFMT_BINARY,      CTNone  },
     { "geos-c-in128",   CPU_6502,       BINFMT_BINARY,      CTNone  },
+    { "neo6502",        CPU_W65C02,     BINFMT_BINARY,      CTNone  },
 };
 
 /* Target system */

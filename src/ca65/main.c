@@ -412,6 +412,10 @@ static void SetSys (const char* Sys)
             NewSymbol ("__RP6502__", 1);
             break;
 
+        case TGT_NEO6502:
+            NewSymbol ("__NEO6502__", 1);
+            break;
+
         case TGT_AGAT:
             NewSymbol ("__AGAT__", 1);
             break;

@@ -96,6 +96,19 @@ struct dirent {
 #define _DE_ISLBL(t)    ((t) == _CBM_T_HEADER)
 #define _DE_ISLNK(t)    ((t) == _CBM_T_LNK)
 
+#elif defined(__NEO6502__)
+
+struct dirent {
+    char                d_name[255+1];
+    unsigned long       d_size;
+    unsigned char       d_type;         /* Attributes, see NEO_ATTR_xxx */
+};
+
+#define _DE_ISREG(t)    (((t) & 0x01) == 0)
+#define _DE_ISDIR(t)    (((t) & 0x01) != 0)
+#define _DE_ISLBL(t)    (0)
+#define _DE_ISLNK(t)    (0)
+
 #elif defined(__LYNX__)
 
 struct dirent {

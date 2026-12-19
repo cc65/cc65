@@ -591,6 +591,36 @@ EXELIST_creativision = \
 	minimal \
 	cursor
 
+# omitted: conio cpeek-test deb dir-test ser-test
+EXELIST_neo6502 = \
+	minimal \
+	arg-test \
+	clock-test \
+	clock \
+	cprintf \
+	cursor \
+	div-test \
+	em-test \
+	exec-test1 \
+	exec-test2 \
+	fileio-test \
+	ft \
+	getopt-test \
+	heaptest \
+	joy-test \
+	moddiv-test \
+	mouse-test \
+	mul-test \
+	posixio-test \
+	rename-test \
+	scanf-test \
+	seek \
+	strdup-test \
+	stroserror-test \
+	strnlen \
+	strqtok-test \
+	uname-test
+
 # omitted: cpeek-test seek ser-test
 EXELIST_cx16 = \
 	minimal \
@@ -839,6 +869,7 @@ TARGETS :=     \
   lunix        \
   lynx         \
   mega65       \
+  neo6502      \
   nes          \
   osic1p       \
   pce          \

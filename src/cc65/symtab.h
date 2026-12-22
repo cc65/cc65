@@ -40,6 +40,10 @@
 
 #include <stdio.h>
 
+/* common */
+#include "attrib.h"
+
+/* cc65 */
 #include "datatype.h"
 #include "symentry.h"
 
@@ -220,7 +224,7 @@ int SymIsGlobal (const SymEntry* Sym);
 void MakeZPSym (const char* Name);
 /* Mark the given symbol as zero page symbol */
 
-void PrintSymTable (const SymTable* Tab, FILE* F, const char* Header, ...);
+void PrintSymTable (const SymTable* Tab, FILE* F, const char* Header, ...) attribute ((format (printf, 3, 4)));
 /* Write the symbol table to the given file */
 
 void EmitExternals (void);

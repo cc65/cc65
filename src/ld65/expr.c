@@ -34,6 +34,7 @@
 
 
 /* common */
+#include "arith.h"
 #include "check.h"
 #include "exprdefs.h"
 #include "shift.h"
@@ -313,17 +314,13 @@ long GetExprVal (ExprNode* Expr)
             return Expr->V.Mem->Start;
 
         case EXPR_PLUS:
-            /* Arithmetic wraps around, like in the assembler */
-            return (long) ((unsigned long) GetExprVal (Expr->Left) +
-                           (unsigned long) GetExprVal (Expr->Right));
+            return add_l (GetExprVal (Expr->Left), GetExprVal (Expr->Right));
 
         case EXPR_MINUS:
-            return (long) ((unsigned long) GetExprVal (Expr->Left) -
-                           (unsigned long) GetExprVal (Expr->Right));
+            return sub_l (GetExprVal (Expr->Left), GetExprVal (Expr->Right));
 
         case EXPR_MUL:
-            return (long) ((unsigned long) GetExprVal (Expr->Left) *
-                           (unsigned long) GetExprVal (Expr->Right));
+            return mul_l (GetExprVal (Expr->Left), GetExprVal (Expr->Right));
 
         case EXPR_DIV:
             Right = GetExprVal (Expr->Right);
@@ -395,7 +392,7 @@ long GetExprVal (ExprNode* Expr)
             return (Left < Right)? Left : Right;
 
         case EXPR_UNARY_MINUS:
-            return (long) (0UL - (unsigned long) GetExprVal (Expr->Left));
+            return neg_l (GetExprVal (Expr->Left));
 
         case EXPR_NOT:
             return ~GetExprVal (Expr->Left);

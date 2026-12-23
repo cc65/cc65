@@ -77,6 +77,7 @@
     <ClInclude Include="common\abend.h" />
     <ClInclude Include="common\addrsize.h" />
     <ClInclude Include="common\alignment.h" />
+    <ClInclude Include="common\arith.h" />
     <ClInclude Include="common\assertion.h" />
     <ClInclude Include="common\attrib.h" />
     <ClInclude Include="common\bitops.h" />
@@ -133,6 +134,7 @@
     <ClCompile Include="common\abend.c" />
     <ClCompile Include="common\addrsize.c" />
     <ClCompile Include="common\alignment.c" />
+    <ClCompile Include="common\arith.c" />
     <ClCompile Include="common\assertion.c" />
     <ClCompile Include="common\bitops.c" />
     <ClCompile Include="common\capability.c" />

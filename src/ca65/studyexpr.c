@@ -36,6 +36,7 @@
 #include <string.h>
 
 /* common */
+#include "arith.h"
 #include "check.h"
 #include "debugflag.h"
 #include "shift.h"
@@ -433,7 +434,7 @@ static void ED_NegRefs (ExprDesc* D)
 static void ED_Add (ExprDesc* ED, const ExprDesc* Right)
 /* Calculate ED = ED + Right, update address size in ED */
 {
-    ED->Val += Right->Val;
+    ED->Val = add_l (ED->Val, Right->Val);
     ED_MergeRefs (ED, Right);
     ED_MergeAddrSize (ED, Right);
 }
@@ -446,7 +447,7 @@ static void ED_Sub (ExprDesc* ED, const ExprDesc* Right)
     ExprDesc D = *Right;        /* Temporary */
     ED_NegRefs (&D);
 
-    ED->Val -= Right->Val;
+    ED->Val = sub_l (ED->Val, Right->Val);
     ED_MergeRefs (ED, &D);      /* Merge negatives */
     ED_MergeAddrSize (ED, Right);
 }
@@ -458,7 +459,7 @@ static void ED_Mul (ExprDesc* ED, const ExprDesc* Right)
 {
     unsigned I;
 
-    ED->Val *= Right->Val;
+    ED->Val = mul_l (ED->Val, Right->Val);
     for (I = 0; I < ED->SymCount; ++I) {
         ED->SymRef[I].Count *= Right->Val;
     }
@@ -473,7 +474,7 @@ static void ED_Mul (ExprDesc* ED, const ExprDesc* Right)
 static void ED_Neg (ExprDesc* D)
 /* Negate an expression */
 {
-    D->Val = -D->Val;
+    D->Val = neg_l (D->Val);
     ED_NegRefs (D);
 }
 

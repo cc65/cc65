@@ -37,6 +37,7 @@
 #include <time.h>
 
 /* common */
+#include "arith.h"
 #include "capability.h"
 #include "check.h"
 #include "cpu.h"
@@ -1128,7 +1129,7 @@ static ExprNode* Factor (void)
             L = Factor ();
             if (IsEasyConst (L, &Val)) {
                 FreeExpr (L);
-                N = GenLiteralExpr (-Val);
+                N = GenLiteralExpr (neg_l (Val));
             } else {
                 N = NewExprNode (EXPR_UNARY_MINUS);
                 N->Left = L;
@@ -1341,7 +1342,7 @@ static ExprNode* Term (void)
 
             switch (T) {
                 case TOK_MUL:
-                    Val = LVal * RVal;
+                    Val = mul_l (LVal, RVal);
                     break;
 
                 case TOK_DIV:
@@ -1443,8 +1444,8 @@ static ExprNode* SimpleExpr (void)
         if (IsEasyConst (Left, &LVal) && IsEasyConst (Right, &RVal)) {
 
             switch (T) {
-                case TOK_PLUS:  Val = LVal + RVal;      break;
-                case TOK_MINUS: Val = LVal - RVal;      break;
+                case TOK_PLUS:  Val = add_l (LVal, RVal); break;
+                case TOK_MINUS: Val = sub_l (LVal, RVal); break;
                 case TOK_OR:    Val = LVal | RVal;      break;
                 default:        Internal ("Invalid token");
             }

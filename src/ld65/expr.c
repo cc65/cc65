@@ -325,18 +325,14 @@ long GetExprVal (ExprNode* Expr)
             if (Right == 0) {
                 Error ("Division by zero");
             }
-            Left = GetExprVal (Expr->Left);
-            /* LONG_MIN / -1 overflows (and traps on x86) */
-            return (Right == -1)? (long) (0UL - (unsigned long) Left)
-                                : Left / Right;
+            return GetExprVal (Expr->Left) / Right;
 
         case EXPR_MOD:
             Right = GetExprVal (Expr->Right);
             if (Right == 0) {
                 Error ("Modulo operation with zero");
             }
-            Left = GetExprVal (Expr->Left);
-            return (Right == -1)? 0 : Left % Right;
+            return GetExprVal (Expr->Left) % Right;
 
         case EXPR_OR:
             return GetExprVal (Expr->Left) | GetExprVal (Expr->Right);

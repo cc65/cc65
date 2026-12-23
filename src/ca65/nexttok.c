@@ -441,8 +441,10 @@ static void InvalidFormatString (void)
 
 
 
-/* Largest width or precision accepted in a .SPRINTF format specifier */
-#define MAX_FORMAT_NUMBER       1024U
+/* Largest width or precision accepted in a .SPRINTF format specifier. This is
+** enough to fill the whole 64K address space.
+*/
+#define MAX_FORMAT_NUMBER       65535U
 
 
 

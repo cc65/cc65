@@ -1349,9 +1349,7 @@ static ExprNode* Term (void)
                         Error ("Division by zero");
                         Val = 1;
                     } else {
-                        /* LONG_MIN / -1 overflows (and traps on x86) */
-                        Val = (RVal == -1)? (long) (0UL - (unsigned long) LVal)
-                                          : LVal / RVal;
+                        Val = LVal / RVal;
                     }
                     break;
 
@@ -1360,7 +1358,7 @@ static ExprNode* Term (void)
                         Error ("Modulo operation with zero");
                         Val = 1;
                     } else {
-                        Val = (RVal == -1)? 0 : LVal % RVal;
+                        Val = LVal % RVal;
                     }
                     break;
 

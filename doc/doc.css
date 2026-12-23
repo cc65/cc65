@@ -1,7 +1,7 @@
 body {
     font-family:        arial, helvetica, sans-serif;
     font-size:          100%;
-    text-align:         justify;
+    max-width:          72ch;
     margin:             0px;
     padding-left:       110px;
     padding-top:        10px;
@@ -32,4 +32,11 @@ h2 {
     letter-spacing:     1px;
     margin-top:         2em;
     margin-bottom:      1em;
+}
+
+@media (max-width: 768px) {
+    pre, table {
+        display:            block;
+        overflow-x:         auto;
+    }
 }

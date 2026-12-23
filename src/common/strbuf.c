@@ -281,13 +281,15 @@ void SB_AppendBuf (StrBuf* B, const char* S, unsigned Size)
 /* Append a character buffer to the end of the string buffer */
 {
     unsigned NewLen = B->Len + Size;
+    if (Size == 0) {
+        return;  /* No-op */
+    }
+
     if (NewLen > B->Allocated) {
         SB_Realloc (B, NewLen);
     }
-    if (Size) {
-        memcpy (B->Buf + B->Len, S, Size);
-        memcpy (B->Cooked + B->Len, S, Size);
-    }
+    memcpy (B->Buf + B->Len, S, Size);
+    memcpy (B->Cooked + B->Len, S, Size);
     B->Len = NewLen;
 }
 

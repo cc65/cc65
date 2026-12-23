@@ -283,13 +283,15 @@ static inline void SB_Append (StrBuf* Target, const StrBuf* Source)
 /* Append the contents of Source to Target */
 {
     unsigned NewLen = Target->Len + Source->Len;
+    if (Source->Len == 0) {
+        return;  /* No-op */
+    }
+
     if (NewLen > Target->Allocated) {
         SB_Realloc (Target, NewLen);
     }
-    if (Source->Len) {
-        memcpy (Target->Buf + Target->Len, Source->Buf, Source->Len);
-        memcpy (Target->Cooked + Target->Len, Source->Cooked, Source->Len);
-    }
+    memcpy (Target->Buf + Target->Len, Source->Buf, Source->Len);
+    memcpy (Target->Cooked + Target->Len, Source->Cooked, Source->Len);
     Target->Len = NewLen;
 }
 

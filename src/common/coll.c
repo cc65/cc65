@@ -382,15 +382,17 @@ void CollTransfer (Collection* Dest, const Collection* Source)
 ** Collections on return.
 */
 {
+    if (Source->Count == 0) {
+        return;  /* No-op */
+    }
+
     /* Be sure there's enough room in Dest */
     CollGrow (Dest, Dest->Count + Source->Count);
 
-    /* Copy the items. Items may be NULL if a collection is empty. */
-    if (Source->Count > 0) {
-        memcpy (Dest->Items + Dest->Count,
-                Source->Items,
-                Source->Count * sizeof (Source->Items[0]));
-    }
+    /* Copy the items */
+    memcpy (Dest->Items + Dest->Count,
+            Source->Items,
+            Source->Count * sizeof (Source->Items[0]));
 
     /* Bump the counter */
     Dest->Count += Source->Count;

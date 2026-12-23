@@ -838,6 +838,10 @@ static void CreateExportPool (void)
         }
     }
 
+    if (ExpCount == 0) {
+        return;  /* Nothing else to do */
+    }
+
     /* Sort them by name */
     qsort (ExpPool, ExpCount, sizeof (Export*), CmpExpName);
 }

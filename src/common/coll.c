@@ -124,7 +124,10 @@ void CollGrow (Collection* C, unsigned Size)
     /* Grow the collection */
     C->Size = Size;
     NewItems = xmalloc (C->Size * sizeof (void*));
-    memcpy (NewItems, C->Items, C->Count * sizeof (void*));
+    if (C->Count > 0) {
+        /* Items may be NULL if the collection is empty */
+        memcpy (NewItems, C->Items, C->Count * sizeof (void*));
+    }
     xfree (C->Items);
     C->Items = NewItems;
 }
@@ -379,6 +382,10 @@ void CollTransfer (Collection* Dest, const Collection* Source)
 ** Collections on return.
 */
 {
+    if (Source->Count == 0) {
+        return;  /* No-op */
+    }
+
     /* Be sure there's enough room in Dest */
     CollGrow (Dest, Dest->Count + Source->Count);
 

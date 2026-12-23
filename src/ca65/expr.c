@@ -958,7 +958,7 @@ static ExprNode* FuncStrAt (void)
     Index = ConstExpression ();
 
     /* Must be a valid index */
-    if (Index >= (long) SB_GetLen (&Str)) {
+    if (Index < 0 || Index >= (long) SB_GetLen (&Str)) {
         Error ("Range error");
         goto ExitPoint;
     }

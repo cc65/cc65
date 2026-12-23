@@ -2219,7 +2219,8 @@ either a string or an expression value.
   Builtin function. It expects a format string as first argument. The number
   and type of the following arguments depend on the format string. The format
   string is similar to the one of the C <tt/printf/ function. Missing things
-  are: Length modifiers, variable width.
+  are: Length modifiers, variable width. Width and precision may not be larger
+  than 65535.
 
   The result of the function is a string.
 

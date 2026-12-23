@@ -1,0 +1,2 @@
+314-div-mod-overflow.s:8: Error: Numeric overflow in division
+314-div-mod-overflow.s:9: Error: Numeric overflow in modulo operation

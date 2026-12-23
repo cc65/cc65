@@ -1,0 +1,2 @@
+321-div-mod-overflow-late.s:8: Error: Numeric overflow in division
+321-div-mod-overflow-late.s:8: Error: Numeric overflow in modulo operation

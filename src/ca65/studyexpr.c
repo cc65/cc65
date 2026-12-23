@@ -33,6 +33,7 @@
 
 
 
+#include <limits.h>
 #include <string.h>
 
 /* common */
@@ -826,6 +827,9 @@ static void StudyDiv (ExprNode* Expr, ExprDesc* D)
         if (D->Right == 0) {
             Error ("Division by zero");
             ED_SetError (D);
+        } else if (D->Val == LONG_MIN && D->Right == -1) {
+            Error ("Numeric overflow in division");
+            ED_SetError (D);
         } else {
             D->Val /= D->Right;
         }
@@ -844,6 +848,9 @@ static void StudyMod (ExprNode* Expr, ExprDesc* D)
     if (ED_IsValid (D)) {
         if (D->Right == 0) {
             Error ("Modulo operation with zero");
+            ED_SetError (D);
+        } else if (D->Val == LONG_MIN && D->Right == -1) {
+            Error ("Numeric overflow in modulo operation");
             ED_SetError (D);
         } else {
             D->Val %= D->Right;

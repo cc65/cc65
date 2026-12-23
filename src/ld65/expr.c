@@ -33,6 +33,8 @@
 
 
 
+#include <limits.h>
+
 /* common */
 #include "check.h"
 #include "exprdefs.h"
@@ -325,14 +327,22 @@ long GetExprVal (ExprNode* Expr)
             if (Right == 0) {
                 Error ("Division by zero");
             }
-            return GetExprVal (Expr->Left) / Right;
+            Left = GetExprVal (Expr->Left);
+            if (Left == LONG_MIN && Right == -1) {
+                Error ("Numeric overflow in division");
+            }
+            return Left / Right;
 
         case EXPR_MOD:
             Right = GetExprVal (Expr->Right);
             if (Right == 0) {
                 Error ("Modulo operation with zero");
             }
-            return GetExprVal (Expr->Left) % Right;
+            Left = GetExprVal (Expr->Left);
+            if (Left == LONG_MIN && Right == -1) {
+                Error ("Numeric overflow in modulo operation");
+            }
+            return Left % Right;
 
         case EXPR_OR:
             return GetExprVal (Expr->Left) | GetExprVal (Expr->Right);

@@ -33,6 +33,7 @@
 
 
 
+#include <limits.h>
 #include <string.h>
 #include <time.h>
 
@@ -1348,6 +1349,9 @@ static ExprNode* Term (void)
                     if (RVal == 0) {
                         Error ("Division by zero");
                         Val = 1;
+                    } else if (LVal == LONG_MIN && RVal == -1) {
+                        Error ("Numeric overflow in division");
+                        Val = 1;
                     } else {
                         Val = LVal / RVal;
                     }
@@ -1356,6 +1360,9 @@ static ExprNode* Term (void)
                 case TOK_MOD:
                     if (RVal == 0) {
                         Error ("Modulo operation with zero");
+                        Val = 1;
+                    } else if (LVal == LONG_MIN && RVal == -1) {
+                        Error ("Numeric overflow in modulo operation");
                         Val = 1;
                     } else {
                         Val = LVal % RVal;

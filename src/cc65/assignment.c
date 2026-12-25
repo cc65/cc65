@@ -369,7 +369,8 @@ static void OpAssignBitField (const GenDesc* Gen, ExprDesc* Expr, const char* Op
                         AdjustedFlags = (Flags & ~CF_UNSIGNED) | CF_CONST;
                         AdjustedFlags = g_typeadjust (AdjustedFlags, CG_TypeOf (Expr2.Type) | CF_CONST);
                     }
-                    Gen->Func (g_typeadjust (Flags, AdjustedFlags) | CF_CONST, Expr2.IVal);
+                    /* The push was removed, so the lhs is in the primary */
+                    Gen->Func (g_typeadjust (Flags | CF_PRIMARY, AdjustedFlags) | CF_CONST, Expr2.IVal);
                 } else {
                     Gen->Func ((Flags & ~CF_FORCECHAR) | CF_CONST, Expr2.IVal);
                 }

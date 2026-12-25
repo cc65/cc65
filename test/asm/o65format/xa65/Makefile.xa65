@@ -66,4 +66,5 @@ $(WORKDIR)/%.o65: $(WORKDIR)/%.xa-s %.o65-ref $(O65CHECK)
 	$(O65CHECK) $@ $(notdir $(<:.xa-s=.o65-ref))
 
 clean:
-	@$(call RMDIR,$(WORKDIR))
+	$(call RMDIR,$(WORKDIR))
+	$(RM) $(O65CHECK)

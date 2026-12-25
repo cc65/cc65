@@ -61,13 +61,10 @@ $(O65CHECK): ../o65check.h
 $(O65CHECK): ../o65check.c ../o65check_error.c ../o65check_file.c ../o65check_reference.c | $(WORKDIR)
 	$(CC) $(CFLAGS) -o $@ $^
 
-$(WORKDIR)/%.xa-s: ../%.s
-	sed -e "s/^.*.export.*//" < $< > $@
-
-$(WORKDIR)/%.o65: $(WORKDIR)/%.xa-s $(WORKDIR)/%.o65-ref $(O65CHECK)
+$(WORKDIR)/%.o65: $(WORKDIR)/%.s $(WORKDIR)/%.o65-ref $(O65CHECK)
 	$(if $(QUIET),echo o65file/$<)
 	$(XA65) -R -o $@ $<
-	$(O65CHECK) $@ $(<:.xa-s=.o65-ref)
+	$(O65CHECK) $@ $(<:.s=.o65-ref)
 
 clean:
 	$(call RMDIR,$(WORKDIR))

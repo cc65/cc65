@@ -40,7 +40,11 @@ WORKDIR = ../../../../testwrk/asm/o65file/xa65
 O65CHECK = ../../../../testwrk/o65check$(EXE)
 
 CC = gcc
-CFLAGS = -O2
+ifeq ($(O65DBG),)
+  CFLAGS = -O2
+else
+  CFLAGS = -O0 -ggdb -DVERBOSE=1
+endif
 
 .PHONY: all clean
 

@@ -16,7 +16,7 @@ create: $(O65FILE_GEN_REF_XA65) $(O65FILE_GEN_REF_CA65)
 
 .PHONY: xa65
 
-xa65:
+xa65: create
 	make -f Makefile.xa65
 
 .PHONY: clean mrproper

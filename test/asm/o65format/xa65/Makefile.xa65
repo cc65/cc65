@@ -48,8 +48,8 @@ endif
 
 .PHONY: all clean
 
-O65FILE_REFS := $(wildcard *.o65-ref)
-O65FILE_BINS = $(O65FILE_REFS:%.o65-ref=$(WORKDIR)/%.o65)
+O65FILE_REFS := $(wildcard $(WORKDIR)/*.o65-ref)
+O65FILE_BINS = $(O65FILE_REFS:%.o65-ref=%.o65)
 
 all: $(O65FILE_BINS)
 
@@ -64,10 +64,10 @@ $(O65CHECK): ../o65check.c ../o65check_error.c ../o65check_file.c ../o65check_re
 $(WORKDIR)/%.xa-s: ../%.s
 	sed -e "s/^.*.export.*//" < $< > $@
 
-$(WORKDIR)/%.o65: $(WORKDIR)/%.xa-s %.o65-ref $(O65CHECK)
+$(WORKDIR)/%.o65: $(WORKDIR)/%.xa-s $(WORKDIR)/%.o65-ref $(O65CHECK)
 	$(if $(QUIET),echo o65file/$<)
 	$(XA65) -R -o $@ $<
-	$(O65CHECK) $@ $(notdir $(<:.xa-s=.o65-ref))
+	$(O65CHECK) $@ $(<:.xa-s=.o65-ref)
 
 clean:
 	$(call RMDIR,$(WORKDIR))

@@ -1,16 +1,31 @@
+WORKDIR_XA65 = ../../../../testwrk/asm/o65file/xa65
+
 O65FILE_REFS_IN := $(wildcard *.o65-ref.in)
-O65FILE_GEN_REF_XA65 := $(O65FILE_REFS_IN:%.o65-ref.in=%.o65-ref)
+O65FILE_GEN_REF_XA65 := $(O65FILE_REFS_IN:%.o65-ref.in=$(WORKDIR_XA65)/%.o65-ref)
 O65FILE_GEN_REF_CA65 := $(O65FILE_REFS_IN:%.o65-ref.in=../%.o65-ref)
+
+ifneq ($(shell echo),)
+  CMD_EXE = 1
+endif
+
+ifdef CMD_EXE
+  MKDIR = mkdir $(subst /,\,$1)
+else
+  MKDIR = mkdir -p $1
+endif
 
 .PHONY: create
 
 create: $(O65FILE_GEN_REF_XA65) $(O65FILE_GEN_REF_CA65)
 
+$(WORKDIR_XA65):
+	$(call MKDIR,$(WORKDIR_XA65))
+
 ../%.o65-ref: %.o65-ref.in
 	@echo Building CA65 $@ from $<
 	@sed -e "/^#XA65#/d" < $< | sed -e "s/^#LD65# *//" > $@
 
-%.o65-ref: %.o65-ref.in
+$(WORKDIR_XA65)/%.o65-ref: %.o65-ref.in | $(WORKDIR_XA65)
 	@echo Building XA65 $@ from $<
 	@sed -e "/^#LD65#/d" < $< | sed -e "s/^#XA65# *//" > $@
 

@@ -59,7 +59,7 @@ $(WORKDIR):
 
 $(O65CHECK): o65check.h
 
-$(O65CHECK): o65check.c o65check_file.c o65check_reference.c | $(WORKDIR)
+$(O65CHECK): o65check.c o65check_error.c o65check_file.c o65check_reference.c | $(WORKDIR)
 	$(CC) $(CFLAGS) -o $@ $^
 
 $(WORKDIR)/%.o65: %.s %.o65-ref $(O65CHECK)

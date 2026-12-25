@@ -27,8 +27,7 @@ void * my_alloc(value_t member, value_t size)
 {
     void * p = calloc(member, size);
     if (!p) {
-        fprintf(stderr, "Out of memory error.\n");
-        exit(1);
+        o65error(ERRORLEVEL_FATAL, "Out of memory error.");
     }
 
     return p;
@@ -41,8 +40,7 @@ file_t * file_open(const char * const filename)
     FILE * f = fopen(filename, "rb");
 
     if (!f) {
-        fprintf(stderr, PRGNAME ": Error opening file %s.\n", filename);
-        exit(1);
+        o65error(ERRORLEVEL_FATAL, PRGNAME ": Error opening file %s.", filename);
     }
 
     fseek(f, 0, SEEK_END);
@@ -53,8 +51,7 @@ file_t * file_open(const char * const filename)
     file = my_alloc(1, sizeof *file + length);
 
     if (fread(file->data, length, 1, f) != 1) {
-        fprintf(stderr, PRGNAME ": Error reading file %s.\n", filename);
-        exit(1);
+        o65error(ERRORLEVEL_FATAL, PRGNAME ": Error reading file %s.", filename);
     }
 
     file->length = length;

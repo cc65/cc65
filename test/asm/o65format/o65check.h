@@ -163,6 +163,19 @@ enum {
     O65_OPTION_CREATE_DATE = 4
 };
 
+typedef
+enum o65_error_level_e {
+    ERRORLEVEL_NONE,
+    ERRORLEVEL_INFO,
+    ERRORLEVEL_WARN,
+    ERRORLEVEL_ERROR,
+    ERRORLEVEL_FATAL
+} o65_error_level;
+
+void o65error(o65_error_level level, const char * const fmt, ...);
+void o65error_filename_set(const char * const name);
+void o65error_linenumber_clear();
+void o65error_linenumber_increment();
 
 void * my_alloc(value_t member, value_t size);
 

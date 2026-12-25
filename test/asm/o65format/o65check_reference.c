@@ -118,8 +118,7 @@ static value_t reference_integer_argument(char ** arguments)
 static void reference_check_no_of_arguments(value_t no_of_arguments, value_t expected_number_of_arguments)
 {
     if (no_of_arguments != 1) {
-        fprintf(stderr, "Wrong number of arguments to FILENAME command\n");
-        exit(1);
+        o65error(ERRORLEVEL_FATAL, "Wrong number of arguments to FILENAME command");
     }
 }
 
@@ -156,8 +155,7 @@ static int reference_check_reloc_text_or_data(char ** arguments, value_t o65_bas
     value_t expected_lower = 0;
 
     if (!arguments[0] || !arguments[1] || !arguments[2] || !arguments[4]) {
-        fprintf(stderr, "Wrong number of arguments to RELOC_TEXT or RELOC_DATA command\n");
-        exit(1);
+        o65error(ERRORLEVEL_FATAL, "Wrong number of arguments to RELOC_TEXT or RELOC_DATA command");
     }
     expected_addr  = reference_integer_argument(&arguments[0]);
     expected_type  = reference_integer_argument(&arguments[1]);
@@ -174,8 +172,7 @@ static int reference_check_reloc_text_or_data(char ** arguments, value_t o65_bas
     o65_relocation_t * reloc_entry = reference_find_relocation_entry(relocation_entries, expected_addr);
 
     if (reloc_entry == NULL) {
-        fprintf(stderr, "Could not find relocation entry for address 0x%04" PRIvalue_t_hex ".\n", expected_addr);
-        exit(1);
+        o65error(ERRORLEVEL_ERROR, "Could not find relocation entry for address 0x%04" PRIvalue_t_hex ".", expected_addr);
     }
 
 #define CHECK_RELOC_ENTRY_VALUES(_reloc, _expected, _text) \
@@ -204,8 +201,7 @@ static int reference_check_reloc_text_or_data_raw(char ** arguments, value_t bas
     }
 
     if (next_relocation_entry == NULL) {
-        fprintf(stderr, "There is no next relocation entry.");
-        exit(1);
+        o65error(ERRORLEVEL_ERROR, "There is no next relocation entry.");
     }
 
     int error = 0;
@@ -214,8 +210,7 @@ static int reference_check_reloc_text_or_data_raw(char ** arguments, value_t bas
     value_t expected_type;
 
     if (!arguments[0]) {
-        fprintf(stderr, "Wrong number of arguments to RELOC_TEXT or RELOC_DATA command\n");
-        exit(1);
+        o65error(ERRORLEVEL_ERROR, "Wrong number of arguments to RELOC_TEXT or RELOC_DATA command");
     }
 
     expected_count = reference_integer_argument(arguments++);
@@ -227,9 +222,8 @@ static int reference_check_reloc_text_or_data_raw(char ** arguments, value_t bas
 
     for (int i = 0; i < expected_count; ++i) {
         if (arguments == 0) {
-            fprintf(stderr, "Less data given than the size %" PRIvalue_t " tells us.\n",
+            o65error(ERRORLEVEL_ERROR, "Less data given than the size %" PRIvalue_t " tells us.",
                     expected_count);
-            exit(1);
         }
 
         value_t expected_value = reference_integer_argument(arguments++);
@@ -240,9 +234,8 @@ static int reference_check_reloc_text_or_data_raw(char ** arguments, value_t bas
         }
     }
     if (arguments == 0) {
-        fprintf(stderr, "More data given than the size %" PRIvalue_t " tells us.\n",
+        o65error(ERRORLEVEL_FATAL, "More data given than the size %" PRIvalue_t " tells us.",
                 expected_count);
-        exit(1);
     }
 
     next_relocation_entry = next_relocation_entry->next;
@@ -278,12 +271,10 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
             const char * filename_comp = reference_string_argument(no_of_arguments, arguments);
             o65_option_t * option = reference_find_header_option(O65_OPTION_FILENAME);
             if (!option) {
-                fprintf(stderr, "Could not find the filename header\n");
-                exit(1);
+                o65error(ERRORLEVEL_ERROR, "Could not find the filename header");
             }
             if (strcmp(option->data, filename_comp) != 0) {
-                fprintf(stderr, "File name does not match: '%s' != '%s'\n", option->data, filename_comp);
-                exit(1);
+                o65error(ERRORLEVEL_ERROR, "File name does not match: '%s' != '%s'", option->data, filename_comp);
             }
             break;
         }
@@ -293,12 +284,10 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
             const value_t value_comp = reference_integer_argument(arguments);
             o65_option_t * option = reference_find_header_option(O65_OPTION_OS);
             if (!option) {
-                fprintf(stderr, "Could not find the OS header\n");
-                exit(1);
+                o65error(ERRORLEVEL_ERROR, "Could not find the OS header");
             }
             if (option->data[0] != value_comp) {
-                fprintf(stderr, "OS does not match: 0x%02" PRIvalue_t_hex " != 0x%02" PRIvalue_t_hex "\n", (value_t) option->data[0], value_comp);
-                exit(1);
+                o65error(ERRORLEVEL_ERROR, "OS does not match: 0x%02" PRIvalue_t_hex " != 0x%02" PRIvalue_t_hex, (value_t) option->data[0], value_comp);
             }
             break;
         }
@@ -308,8 +297,7 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
             const char * external_comp = reference_string_argument(no_of_arguments, arguments);
             const char * external = reference_find_external(external_comp);
             if (!external) {
-                fprintf(stderr, "Could not find the external '%s'\n", external_comp);
-                exit(1);
+                o65error(ERRORLEVEL_ERROR, "Could not find the external '%s'", external_comp);
             }
             break;
         }
@@ -318,8 +306,7 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
         {
             const value_t value_comp = reference_integer_argument(arguments);
             if (o65_param.externals_count != value_comp) {
-                fprintf(stderr, "Count of externals does not match: 0x%02" PRIvalue_t_hex " != 0x%02" PRIvalue_t_hex "\n", o65_param.externals_count, value_comp);
-                exit(1);
+                o65error(ERRORLEVEL_ERROR, "Count of externals does not match: 0x%02" PRIvalue_t_hex " != 0x%02" PRIvalue_t_hex, o65_param.externals_count, value_comp);
             }
             break;
         }
@@ -329,8 +316,7 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
             const char * global_comp = reference_string_argument(no_of_arguments, arguments);
             const o65_global_t * global = reference_find_global(global_comp);
             if (!global) {
-                fprintf(stderr, "Could not find the global '%s'\n", global_comp);
-                exit(1);
+                o65error(ERRORLEVEL_ERROR, "Could not find the global '%s'", global_comp);
             }
             break;
         }
@@ -339,8 +325,7 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
         {
             const value_t value_comp = reference_integer_argument(arguments);
             if (o65_param.globals_count != value_comp) {
-                fprintf(stderr, "Count of globals does not match: 0x%02" PRIvalue_t_hex " != 0x%02" PRIvalue_t_hex "\n", o65_param.globals_count, value_comp);
-                exit(1);
+                o65error(ERRORLEVEL_ERROR, "Count of globals does not match: 0x%02" PRIvalue_t_hex " != 0x%02" PRIvalue_t_hex, o65_param.globals_count, value_comp);
             }
             break;
         }
@@ -463,8 +448,7 @@ static int reference_split_commandline(char * cmdline, value_t max_no_arguments,
             arguments[no_arguments++] = start_argument;
 
             if (no_arguments >= max_no_arguments) {
-                fprintf(stderr, "Commandline is too long, aborting!\n");
-                exit(1);
+                o65error(ERRORLEVEL_FATAL, "Commandline is too long, aborting!");
             }
 
             start_argument = NULL;
@@ -487,12 +471,19 @@ int o65_check_reference(file_t * o65_file, const char * filename)
 
     FILE * reference_file = NULL;
 
+    o65error_filename_set(filename);
+    o65error_linenumber_clear();
+
     reference_file = fopen(filename, "rt");
-    if (!reference_file) exit(1);
+    if (!reference_file) {
+        o65error(ERRORLEVEL_FATAL, "File %s cannot be opened.", filename);
+    }
 
     do {
         const int commandline_elements_count = 20;
         char * commandline_elements[commandline_elements_count] = { };
+
+        o65error_linenumber_increment();
 
         inputline = reference_file_read_one_line(reference_file);
         if (!inputline) {
@@ -514,8 +505,7 @@ int o65_check_reference(file_t * o65_file, const char * filename)
             if (status != 0) return status;
         }
         else {
-            fprintf(stderr, "Unrecognized command %s.\n", commandline_elements[0]);
-            exit(1);
+            o65error(ERRORLEVEL_FATAL, "Unrecognized command %s.", commandline_elements[0]);
         }
 
     } while (!feof(reference_file));

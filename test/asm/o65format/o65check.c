@@ -57,8 +57,7 @@ static o65_option_t * o65_option_alloc(value_t type, value_t size)
 #define CHECK_NO_ERROR(_var) \
     do { \
         if (_var < 0) { \
-            fprintf(stderr, PRGNAME ": Error while reading " #_var "\n"); \
-            exit(1); \
+            o65error(ERRORLEVEL_ERROR, PRGNAME ": Error while reading " #_var); \
         } \
     } while (0)
 
@@ -66,8 +65,7 @@ static o65_option_t * o65_option_alloc(value_t type, value_t size)
     do { \
         CHECK_NO_ERROR(_var); \
         if (!(_condition)) { \
-            fprintf(stderr, PRGNAME ": " _text " --- " #_condition ", has value %" PRIvalue_t " = 0x%04" PRIvalue_t_hex "\n", (value_t) _var, (value_t) _var); \
-            exit(1); \
+            o65error(ERRORLEVEL_ERROR, PRGNAME ": " _text " --- " #_condition ", has value %" PRIvalue_t " = 0x%04" PRIvalue_t_hex, (value_t) _var, (value_t) _var); \
         } \
     } \
     while (0)
@@ -144,8 +142,7 @@ static value_t file_read_string(file_t * file, const char ** string)
     }
 
     if (i >= max_len) {
-        fprintf(stderr, "String exceeds maximum size of 0x%08X.", max_len);
-        exit(1);
+        o65error(ERRORLEVEL_ERROR, "String exceeds maximum size of 0x%08X.", max_len);
     }
 
     return 0;
@@ -282,8 +279,7 @@ static int o65file_header_read_options(file_t * o65_file)
         o65_option_t * option = o65_option_alloc(option_type, option_len);
 
         if (option_len < 2) {
-            fprintf(stderr, "Got option 0x%02" PRIvalue_t_hex " with length %" PRIvalue_t " (0x%" PRIvalue_t_hex "), this is not allowed\n", option_type, option_len, option_len);
-            exit(1);
+            o65error(ERRORLEVEL_ERROR, "Got option 0x%02" PRIvalue_t_hex " with length %" PRIvalue_t " (0x%" PRIvalue_t_hex "), this is not allowed", option_type, option_len, option_len);
         }
 
         int status = file_read_n_byte(o65_file, option->data, option_len - 2);
@@ -546,6 +542,9 @@ static int check_o65file(const char * const o65_filename, const char * const ref
 
     fprintf(stderr, "Checking file %s, comparing with reference %s\n", o65_filename, reference_filename);
 
+    o65error_filename_set(o65_filename);
+    o65error_linenumber_clear();
+
     do {
         o65_file = file_open(o65_filename);
         if (!o65_file) break;
@@ -576,13 +575,11 @@ static int check_o65file(const char * const o65_filename, const char * const ref
 int main(int argc, char **argv)
 {
     if (argc < 2) {
-        fprintf(stderr, PRGNAME ": Please give the o65 file to check!\n");
-        exit(1);
+        o65error(ERRORLEVEL_ERROR, PRGNAME ": Please give the o65 file to check");
     }
 
     if (argc > 3) {
-        fprintf(stderr, PRGNAME ": Too many parameter given\n");
-        exit(1);
+        o65error(ERRORLEVEL_ERROR, PRGNAME ": Too many parameter given");
     }
 
     return check_o65file(argv[1], argv[2]);

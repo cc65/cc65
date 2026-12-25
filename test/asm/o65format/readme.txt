@@ -48,7 +48,7 @@ At the time of this writing, the following commands are supported:
   - has exactly 1 numerical parameter.
   - Example:
       OS: 1
-  
+
 - EXTERNALSCOUNT: <value>
   - checks that the number of externals in the o65 is as expected.
   - has exactly 1 numerical parameter
@@ -110,9 +110,10 @@ At the time of this writing, the following commands are supported:
 XA65
 ====
 
-As the assembler xa65 is the de-facto standard of the o65 file format, this
-directory also includes a Makefile that builds the test with the xa65
-assembler. This way, one can test of the test cases are even valid.
+As the assembler xa65 is the de-facto standard of the o65 file format, the
+subdirectory xa65/ also includes a Makefile "Makefile.xa65" that builds the
+test with the xa65 assembler. This way, one can test of the test cases are
+even valid.
 
 Unfortunately, there are some differences between xa65 and the combo ca65/ld65
 that must be taken into account:
@@ -124,17 +125,17 @@ that must be taken into account:
   exported.
 
 
-Thus, the Makefile for xa65 does some preprocessing:
+Thus, there is a Makefile xa65/Makefile that does does some preprocessing:
 
 - In the .s file, every .export statement is deleted (as it is not understood
   by xa65 and produces an error)
 
 - xa65 does not automatically generate a filename or an OS identification
 
-- In the .o65-ref file, before the command, you can give a label that tells if the
-  line is valid for ca65/ld65, or for xa65. For this, write the following
-  before the command, starting at the first column (without the quotation
-  marks):
+- In the .o65-ref.in file in xa65/, before the command, you can give a label
+  that tells if the line is valid for ca65/ld65, or for xa65. For this, write
+  the following before the command, starting at the first column (without the
+  quotation marks):
   - "#LD65# " for lines that are specific for ca65/ld65
   - "#XA65# " for lines that are specific for xa65
 
@@ -142,11 +143,16 @@ Please, make sure to use only assembler instructions that are recognized by
 both xa65 and ca65.
 
 
+In order to make the ca65 tests self-contained, please check in the .o65-ref
+files for the ca65 assembler, so the Makefile in xa65/ does not have to be
+called.
+
+
 Remarks:
 ========
 
 The command o65check contains a parser for o65 files. However, it is not meant
-for long-termed running, only for the tests. Thus, it has restrictions:
+for long-term running, only for the tests. Thus, it has restrictions:
 
 - if an error occurs, it just exit()s without doing any cleanup. This is done
   so that an error does not get unnoticed because the o65check program forgets

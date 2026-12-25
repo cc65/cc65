@@ -62,14 +62,11 @@ $(O65CHECK): o65check.h
 $(O65CHECK): o65check.c o65check_file.c o65check_reference.c | $(WORKDIR)
 	$(CC) $(CFLAGS) -o $@ $^
 
-$(WORKDIR)/%.ld-o65-ref: %.o65-ref | $(WORKDIR)
-	sed -e "/^#XA65#/d" < $< | sed -e "s/^#LD65# *//" > $@
-
-$(WORKDIR)/%.o65: %.s $(WORKDIR)/%.ld-o65-ref $(O65CHECK)
+$(WORKDIR)/%.o65: %.s %.o65-ref $(O65CHECK)
 	$(if $(QUIET),echo o65file/$<)
 	$(CA65) --no-utf8 -t none -o $(@:.o65=.o) $<
 	$(LD65) --no-utf8 -C $(<:.s=.config) -o $@ $(@:.o65=.o) none.lib
-	$(O65CHECK) $@ $(WORKDIR)/$(<:.s=.ld-o65-ref)
+	$(O65CHECK) $@ $(<:.s=.o65-ref)
 
 clean:
 	@$(call RMDIR,$(WORKDIR))

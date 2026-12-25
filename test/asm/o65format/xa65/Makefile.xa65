@@ -35,9 +35,9 @@ endif
 
 XA65 := xa
 
-WORKDIR = ../../../testwrk/asm/o65file/xa65
+WORKDIR = ../../../../testwrk/asm/o65file/xa65
 
-O65CHECK = ../../../testwrk/o65check$(EXE)
+O65CHECK = ../../../../testwrk/o65check$(EXE)
 
 CC = gcc
 CFLAGS = -O2
@@ -52,21 +52,18 @@ all: $(O65FILE_BINS)
 $(WORKDIR):
 	$(call MKDIR,$(WORKDIR))
 
-$(O65CHECK): o65check.h
+$(O65CHECK): ../o65check.h
 
-$(O65CHECK): o65check.c o65check_file.c o65check_reference.c | $(WORKDIR)
+$(O65CHECK): ../o65check.c ../o65check_file.c ../o65check_reference.c | $(WORKDIR)
 	$(CC) $(CFLAGS) -o $@ $^
 
-$(WORKDIR)/%.xa-o65-ref: %.o65-ref
-	sed -e "/^#LD65#/d" < $< | sed -e "s/^#XA65# *//" > $@
-
-$(WORKDIR)/%.xa-s: %.s
+$(WORKDIR)/%.xa-s: ../%.s
 	sed -e "s/^.*.export.*//" < $< > $@
 
-$(WORKDIR)/%.o65: $(WORKDIR)/%.xa-s $(WORKDIR)/%.xa-o65-ref $(O65CHECK)
+$(WORKDIR)/%.o65: $(WORKDIR)/%.xa-s %.o65-ref $(O65CHECK)
 	$(if $(QUIET),echo o65file/$<)
 	$(XA65) -R -o $@ $<
-	$(O65CHECK) $@ $(<:.xa-s=.xa-o65-ref)
+	$(O65CHECK) $@ $(notdir $(<:.xa-s=.o65-ref))
 
 clean:
 	@$(call RMDIR,$(WORKDIR))

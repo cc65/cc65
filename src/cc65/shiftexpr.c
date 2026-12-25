@@ -204,10 +204,13 @@ void ShiftExpr (struct ExprDesc* Expr)
             ** has a quasi-const address, and the shift count is larger than 8,
             ** we can load just the high byte as a char with the correct
             ** signedness, and reduce the shift count by 8. If the remaining
-            ** shift count is zero, we're done.
+            ** shift count is zero, we're done. This doesn't work for bit-fields
+            ** that share their bytes with other fields, since the high byte
+            ** then also holds bits that are not part of the bit-field.
             */
             if (Tok == TOK_SHR &&
                 IsClassInt (Expr->Type) &&
+                !IsTypeFragBitField (Expr->Type) &&
                 SizeOf (Expr->Type) == SIZEOF_INT &&
                 ED_IsLVal (Expr) &&
                 ED_IsLocQuasiConst (Expr) &&

@@ -69,4 +69,5 @@ $(WORKDIR)/%.o65: %.s %.o65-ref $(O65CHECK)
 	$(O65CHECK) $@ $(<:.s=.o65-ref)
 
 clean:
-	@$(call RMDIR,$(WORKDIR))
+	$(call RMDIR,$(WORKDIR))
+	$(RM) $(O65CHECK)

@@ -1,0 +1,27 @@
+#LD65# FILENAME: "test-0011-segments_simple.o65"
+#LD65# OS: 4
+EXTERNALSCOUNT: 0
+GLOBALSCOUNT: 4
+GLOBAL: "LABEL_CODE"
+GLOBAL: "LABEL_DATA"
+GLOBAL: "LABEL_BSS"
+GLOBAL: "LABEL_ZERO"
+
+#           BASE     TYPE   SEG  INDEX LOWER
+#                    0x20:  LOW
+#                    0x40:  HIGH
+#                    0x80:  WORD
+#
+
+RELOC_TEXT: 0x1001   0x80   0x03   -       -
+RELOC_TEXT: 0x1004   0x20   0x05   -       -
+
+RELOC_DATA: 0x0404   0x80   0x04   -       -
+RELOC_DATA: 0x0407   0x80   0x05   -       -
+
+
+RELOC_TEXT_RAW: 0x02   0x02 0x83
+RELOC_TEXT_RAW: 0x02   0x03 0x25
+
+RELOC_DATA_RAW: 0x02   0x05 0x84
+RELOC_DATA_RAW: 0x02   0x03 0x85

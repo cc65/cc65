@@ -142,6 +142,18 @@ static o65_relocation_t * reference_find_relocation_entry(o65_relocation_t * rel
     return relocation_entries;
 }
 
+static int check_reloc_entry_values(value_t _reloc, value_t _expected, const char * _text)
+{
+    int error = (_reloc != _expected);
+
+    if (error) {
+        o65error(ERRORLEVEL_ERROR | ERRORLEVEL_NOEXIT, "Expected reloc value %s is wrong: content = %04" PRIvalue_t_hex ", expected = %04" PRIvalue_t_hex "\n",
+                _text, (value_t) _reloc, (value_t) _expected);
+    }
+
+    return error;
+}
+
 static int reference_check_reloc_text_or_data(char ** arguments, value_t o65_base, o65_relocation_t * relocation_entries)
 {
     int error = 0;
@@ -175,19 +187,12 @@ static int reference_check_reloc_text_or_data(char ** arguments, value_t o65_bas
         o65error(ERRORLEVEL_ERROR, "Could not find relocation entry for address 0x%04" PRIvalue_t_hex ".", expected_addr);
     }
 
-#define CHECK_RELOC_ENTRY_VALUES(_reloc, _expected, _text) \
-    if (_reloc != _expected) { \
-        o65error(ERRORLEVEL_ERROR | ERRORLEVEL_NOEXIT, "Expected reloc value %s is wrong: content = %04" PRIvalue_t_hex ", expected = %04" PRIvalue_t_hex "\n", \
-                _text, (value_t) _reloc, (value_t) _expected); \
-        error = 1; \
-    }
-    CHECK_RELOC_ENTRY_VALUES(reloc_entry->typebyte,       expected_type,      "typebyte");
-    CHECK_RELOC_ENTRY_VALUES(reloc_entry->segmentid,      expected_seg,       "segmentid");
-    CHECK_RELOC_ENTRY_VALUES(reloc_entry->has_index,      expected_has_index, "has_index");
-    CHECK_RELOC_ENTRY_VALUES(reloc_entry->index,          expected_index,     "index");
-    CHECK_RELOC_ENTRY_VALUES(reloc_entry->has_low_offset, expected_has_lower, "has lower_offset");
-    CHECK_RELOC_ENTRY_VALUES(reloc_entry->low_offset,     expected_lower,     "lower_offset");
-#undef CHECK_RELOC_ENTRY_VALUES
+    error = check_reloc_entry_values(reloc_entry->typebyte,       expected_type,      "typebyte") || error;
+    error = check_reloc_entry_values(reloc_entry->segmentid,      expected_seg,       "segmentid") || error;
+    error = check_reloc_entry_values(reloc_entry->has_index,      expected_has_index, "has_index") || error;
+    error = check_reloc_entry_values(reloc_entry->index,          expected_index,     "index") || error;
+    error = check_reloc_entry_values(reloc_entry->has_low_offset, expected_has_lower, "has lower_offset") || error;
+    error = check_reloc_entry_values(reloc_entry->low_offset,     expected_lower,     "lower_offset") || error;
 
     return error;
 }
@@ -273,7 +278,7 @@ static int reference_process_cmd(reference_command cmd, value_t no_of_arguments,
             if (!option) {
                 o65error(ERRORLEVEL_ERROR, "Could not find the filename header");
             }
-            if (strcmp(option->data, filename_comp) != 0) {
+            if (strcmp((char*)option->data, filename_comp) != 0) {
                 o65error(ERRORLEVEL_ERROR, "File name does not match: '%s' != '%s'", option->data, filename_comp);
             }
             break;
@@ -481,7 +486,7 @@ int o65_check_reference(file_t * o65_file, const char * filename)
 
     do {
         const int commandline_elements_count = 20;
-        char * commandline_elements[commandline_elements_count] = { };
+        char ** commandline_elements = my_alloc(sizeof(* commandline_elements), commandline_elements_count);
 
         o65error_linenumber_increment();
 
@@ -507,6 +512,7 @@ int o65_check_reference(file_t * o65_file, const char * filename)
         else {
             o65error(ERRORLEVEL_FATAL, "Unrecognized command %s.", commandline_elements[0]);
         }
+        free(commandline_elements);
 
     } while (!feof(reference_file));
 

@@ -41,7 +41,7 @@ WORKDIR = ../../../testwrk/asm/o65file
 O65CHECK = ../../../testwrk/o65check$(EXE)
 
 CC = gcc
-CFLAGS = -O2
+CFLAGS = -O2 --std=c99 --pedantic-error
 
 .PHONY: all clean xa xa65
 

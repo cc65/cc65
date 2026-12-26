@@ -23,7 +23,7 @@ typedef struct file_s file_t;
 
 typedef int64_t value_t;
 
-#define PRIvalue_t PRIu64
+#define PRIvalue_t PRIi64
 #define PRIvalue_t_hex PRIX64
 
 typedef
@@ -174,14 +174,16 @@ enum o65_error_level_e {
     ERRORLEVEL_NOEXIT = 0x80
 } o65_error_level;
 
-void o65error(o65_error_level level, const char * const fmt, ...);
-void o65error_filename_set(const char * const name);
+char *my_snprintf(const char * fmt, ...);
+
+void o65error(o65_error_level level, const char * fmt, ...);
+void o65error_filename_set(const char * name);
 void o65error_linenumber_clear();
 void o65error_linenumber_increment();
 
 void * my_alloc(value_t member, value_t size);
 
-file_t * file_open(const char * const filename);
+file_t * file_open(const char * filename);
 void file_close(file_t * file);
 
 value_t file_read_n_byte(file_t * file, uint8_t * data, value_t count);

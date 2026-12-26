@@ -14,6 +14,7 @@
 
 #include "o65check.h"
 
+#include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -42,6 +43,17 @@ char * o65_os_string[] = {
 static o65_option_t * o65_option_alloc(value_t type, value_t size)
 {
     o65_option_t * p = NULL;
+
+    if (size < 0 || type < 0) {
+        o65error(ERRORLEVEL_FATAL, "o65_option_alloc(%" PRIvalue_t ", %" PRIvalue_t "): Negative not allowed.", type, size);
+    }
+
+    assert(type < 0x100);
+    assert(size < 0x100);
+
+    if ((type >= 0x100) || (size >= 0x100)) {
+        o65error(ERRORLEVEL_FATAL, "o65_option_alloc(%" PRIvalue_t ", %" PRIvalue_t "): Values should be byte-sized only.", type, size);
+    }
 
     p = my_alloc(1, sizeof *p + size);
 
@@ -224,10 +236,7 @@ static const char * get_o65_os_version_string(o65_option_t * option)
     int os = option->data[0];
 
     if (os < O65_OS__FIRST || os > O65_OS__LAST) {
-        static char s[200];
-
-        snprintf(s, sizeof s, "unknown os 0x%02X", os);
-        return s;
+        return my_snprintf("unknown os 0x%02X", os);
     }
     else {
         return o65_os_string[os - O65_OS__FIRST];
@@ -451,17 +460,15 @@ static int o65file_read_relocation(file_t * o65_file, value_t base, o65_relocati
 
 #if VERBOSE
         {
-            char index_text[80] = "";
-            char low_offset_text[80] = "";
+            char * index_text = NULL;
+            char * low_offset_text = NULL;
 
             if (relocation_entry->has_index) {
-                snprintf(index_text, sizeof index_text - 1, ", index = %" PRIvalue_t, relocation_entry->index);
-                index_text[sizeof index_text - 1] = 0;
+                index_text = my_snprintf(", index = %" PRIvalue_t, relocation_entry->index);
             }
 
             if (relocation_entry->has_low_offset) {
-                snprintf(low_offset_text, sizeof low_offset_text - 1, ", low_offset = 0x%0*" PRIvalue_t_hex, relocation_entry->is_low_offset_16bit ? 4 : 2, relocation_entry->low_offset);
-                low_offset_text[sizeof low_offset_text - 1] = 0;
+                low_offset_text = my_snprintf(", low_offset = 0x%0*" PRIvalue_t_hex, relocation_entry->is_low_offset_16bit ? 4 : 2, relocation_entry->low_offset);
             }
 
             VERBOSE_FPRINTF(stderr, "- reloc: count = %" PRIvalue_t ", base 0x%04" PRIvalue_t_hex ", type = %s (0x%02" PRIvalue_t_hex "), segment = %s (0x%02" PRIvalue_t_hex ")%s%s\n",
@@ -479,6 +486,8 @@ static int o65file_read_relocation(file_t * o65_file, value_t base, o65_relocati
             }
             VERBOSE_FPRINTF(stderr, "\n");
 #endif
+            free(index_text);
+            free(low_offset_text);
         }
 #endif
 
@@ -534,13 +543,13 @@ static int o65file_read_globals(file_t * o65_file)
     return 0;
 }
 
-static int check_o65file(const char * const o65_filename, const char * const reference_filename)
+static int check_o65file(const char * o65_filename, const char * reference_filename)
 {
     file_t * o65_file = NULL;
 
     int status = 10;
 
-    fprintf(stderr, "Checking file %s, comparing with reference %s\n", o65_filename, reference_filename);
+    fprintf(stderr, "Checking file %s, comparing with reference %s\n", o65_filename, reference_filename ? reference_filename : "-" );
 
     o65error_filename_set(o65_filename);
     o65error_linenumber_clear();
@@ -562,7 +571,9 @@ static int check_o65file(const char * const o65_filename, const char * const ref
             if (0 != (status = o65file_read_relocation_data(o65_file))) break;
             if (0 != (status = o65file_read_globals(o65_file))) break;
 
-            if (0 != (status = o65_check_reference(o65_file, reference_filename))) break;
+            if (reference_filename) {
+                if (0 != (status = o65_check_reference(o65_file, reference_filename))) break;
+            }
         } while (o65_param.is_chained);
 
     } while (0);

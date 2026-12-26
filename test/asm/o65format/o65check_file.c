@@ -25,6 +25,10 @@ struct file_s {
 
 void * my_alloc(value_t member, value_t size)
 {
+    if (size < 0) {
+        o65error(ERRORLEVEL_FATAL, "my_alloc(%" PRIvalue_t "): Negative not allowed.", size);
+    }
+
     void * p = calloc(member, size);
     if (!p) {
         o65error(ERRORLEVEL_FATAL, "Out of memory error.");
@@ -33,7 +37,7 @@ void * my_alloc(value_t member, value_t size)
     return p;
 }
 
-file_t * file_open(const char * const filename)
+file_t * file_open(const char * filename)
 {
     file_t * file = NULL;
 
@@ -64,6 +68,11 @@ file_t * file_open(const char * const filename)
 value_t file_read_n_byte(file_t * file, uint8_t * data, value_t count)
 {
     assert(file->readpointer < file->length);
+    assert(count >= 0);
+
+    if (count < 0) {
+        o65error(ERRORLEVEL_FATAL, "file_read_n_byte: count(%" PRIvalue_t " is negative, not allowed.", count);
+    }
 
     if (file->readpointer + count <= file->length) {
         memcpy(data, &file->data[file->readpointer], count);

@@ -1,0 +1,33 @@
+        .import IMPORTED
+#LD65#        .export EXPORTED
+#LD65#        .export end
+#LD65#        .export start
+#LD65#        .export j
+#LD65#        .export more_end
+#LD65#        .export dataref
+#LD65#        .export VIA
+
+        VIA = $4000
+
+        jmp EXPORTED
+start:
+        ldx #>(IMPORTED+$89AB)
+        ldy #<(IMPORTED+$89AB)
+EXPORTED:
+        jmp IMPORTED
+
+end:
+
+.code
+        lda #0
+j:
+        jmp $1234
+
+more_end:
+        rts
+
+.data
+        .byte <(IMPORTED+$1234)
+        .byte >(IMPORTED+$1234)
+dataref:
+        .word (IMPORTED+$1234)

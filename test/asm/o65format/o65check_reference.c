@@ -177,7 +177,7 @@ static int reference_check_reloc_text_or_data(char ** arguments, value_t o65_bas
 
 #define CHECK_RELOC_ENTRY_VALUES(_reloc, _expected, _text) \
     if (_reloc != _expected) { \
-        fprintf(stderr, "Expected reloc value %s is wrong: content = %04" PRIvalue_t_hex ", expected = %04" PRIvalue_t_hex "\n", \
+        o65error(ERRORLEVEL_ERROR | ERRORLEVEL_NOEXIT, "Expected reloc value %s is wrong: content = %04" PRIvalue_t_hex ", expected = %04" PRIvalue_t_hex "\n", \
                 _text, (value_t) _reloc, (value_t) _expected); \
         error = 1; \
     }
@@ -215,7 +215,7 @@ static int reference_check_reloc_text_or_data_raw(char ** arguments, value_t bas
 
     expected_count = reference_integer_argument(arguments++);
     if (next_relocation_entry->raw_data_size != expected_count) {
-        fprintf(stderr, "Expected data size is wrong: content = %04" PRIvalue_t_hex ", expected = %04" PRIvalue_t_hex "\n",
+        o65error(ERRORLEVEL_ERROR | ERRORLEVEL_NOEXIT, "Expected data size is wrong: content = %04" PRIvalue_t_hex ", expected = %04" PRIvalue_t_hex "\n",
                 next_relocation_entry->raw_data_size, expected_count);
         error = 1;
     }
@@ -228,7 +228,7 @@ static int reference_check_reloc_text_or_data_raw(char ** arguments, value_t bas
 
         value_t expected_value = reference_integer_argument(arguments++);
         if (next_relocation_entry->raw_data[i] != expected_value) {
-            fprintf(stderr, "Relocation data wrong: got 0x%02X, but expected 0x%02" PRIvalue_t_hex ".\n",
+            o65error(ERRORLEVEL_ERROR | ERRORLEVEL_NOEXIT, "Relocation data wrong: got 0x%02X, but expected 0x%02" PRIvalue_t_hex ".\n",
                     next_relocation_entry->raw_data[i], expected_value);
             error = 1;
         }

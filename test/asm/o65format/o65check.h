@@ -169,7 +169,9 @@ enum o65_error_level_e {
     ERRORLEVEL_INFO,
     ERRORLEVEL_WARN,
     ERRORLEVEL_ERROR,
-    ERRORLEVEL_FATAL
+    ERRORLEVEL_FATAL,
+
+    ERRORLEVEL_NOEXIT = 0x80
 } o65_error_level;
 
 void o65error(o65_error_level level, const char * const fmt, ...);

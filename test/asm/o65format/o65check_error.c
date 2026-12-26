@@ -32,8 +32,10 @@ void o65error_linenumber_increment()
     ++linenumber;
 }
 
-void o65error(o65_error_level level, const char * const fmt, ...)
+void o65error(o65_error_level level_combined, const char * const fmt, ...)
 {
+    o65_error_level level = level_combined & ~ ERRORLEVEL_NOEXIT;
+
     if (level >= errorlevel || level >= ERRORLEVEL_ERROR) {
         va_list args;
 
@@ -46,7 +48,7 @@ void o65error(o65_error_level level, const char * const fmt, ...)
         va_end(args);
     }
 
-    if (level >= ERRORLEVEL_ERROR) {
+    if ((level >= ERRORLEVEL_ERROR) && (level & ERRORLEVEL_NOEXIT) == 0) {
         exit(level);
     }
 }

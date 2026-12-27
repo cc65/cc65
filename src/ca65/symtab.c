@@ -489,6 +489,14 @@ static void SymCheckUndefined (SymEntry* S)
     **     not set, it's an error.
     */
     SymEntry* Sym = 0;
+
+    /* A label's size must be known here, even with .autoimport. */
+    if ((S->Flags & SF_LOCAL) && IsSizeOfSymbol (S)) {
+        LIError (&S->RefLines, "Size of `%m%p' is unknown",
+                 GetSymName (S->Sym.Entry));
+        return;
+    }
+
     if ((S->Flags & SF_FIXED) == 0) {
         SymTable* Tab = GetSymParentScope (S);
         while (Tab) {

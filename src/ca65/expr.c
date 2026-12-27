@@ -895,15 +895,25 @@ static ExprNode* FuncSizeOf (void)
             Scope = SymFindScope (ParentScope, &Name, SYM_FIND_EXISTING);
         }
 
-        /* If we did find a scope with the name, read the symbol defining the
-        ** size, otherwise search for a symbol entry with the name and scope.
+        /* A reference to proc::member may have created a scope before
+        ** the .proc. Only a defined scope takes precedence over a label.
         */
-        if (Scope) {
+        if (Scope && (Scope->Flags & ST_DEFINED)) {
             /* Yep, it's a scope */
             SizeSym = GetSizeOfScope (Scope);
         } else {
             if (NoScope) {
                 Sym = SymFindAny (ParentScope, &Name);
+
+                /* A later label or .endproc in the current scope will
+                ** define the size. Reference that size until then.
+                */
+                if (Sym == 0 || (!SymIsDef (Sym) && !SymIsImport (Sym))) {
+                    Sym = SymFind (ParentScope, &Name, SYM_ALLOC_NEW);
+                    SB_Done (&ScopeName);
+                    SB_Done (&Name);
+                    return Symbol (GetSizeOfSymbol (Sym));
+                }
             } else {
                 Sym = SymFind (ParentScope, &Name, SYM_FIND_EXISTING);
             }

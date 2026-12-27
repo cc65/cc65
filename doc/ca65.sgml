@@ -2149,11 +2149,16 @@ either a string or an expression value.
   line of code switches segments (for example, in a macro), data placed in
   other segments does not count for the size.
 
-  Please note that a symbol or scope must exist before it can be used together
-  with <tt/.SIZEOF()/ (that may get relaxed later, but always will be true for
-  scopes). A scope has preference over a symbol with the same name; so, if the
-  last part of a name represents both a scope and a symbol, then the scope is
-  chosen over the symbol.
+  A defined scope takes precedence over a symbol with the same name.
+  If an unqualified name does not resolve to a defined symbol or scope,
+  it can refer to a label or procedure defined later in the current scope.
+  For example, <tt/ldy #.sizeof(Code)/ can precede the definition of
+  <tt/Code/ below. A visible definition in an enclosing scope still applies
+  unless hidden by a local symbol.
+
+  Forward references cannot be used where a constant is required, such
+  as the count in <tt/.RES/. The sizes of cheap local labels and qualified
+  names must already be known. An unknown size cannot be imported.
 
   After the following code:
 

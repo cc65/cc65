@@ -571,6 +571,27 @@ static void OpAssignArithmetic (const GenDesc* Gen, ExprDesc* Expr, const char* 
                         }
                     }
                 }
+
+                if (Gen->Func == g_mul) {
+                    /* Only the bits that fit into the lhs matter */
+                    Expr2.Type = Expr->Type;
+                    LimitExprValue (&Expr2, 0);
+                } else if (Gen->Func == g_div || Gen->Func == g_mod) {
+                    /* Operating with the type of the lhs is more efficient, but
+                    ** only correct if that type can represent the constant, and
+                    ** if a signed lhs is not converted to unsigned. Otherwise
+                    ** do the usual arithmetic conversions. The push was removed,
+                    ** so the lhs is in the primary.
+                    */
+                    const Type* RhsType = IntPromotion (Expr2.Type);
+                    if ((IsSignSigned (Expr->Type) && IsSignUnsigned (RhsType)) ||
+                        Expr2.IVal < GetIntegerTypeMin (Expr->Type)              ||
+                        (Expr2.IVal >= 0 &&
+                         (unsigned long)Expr2.IVal > GetIntegerTypeMax (Expr->Type))) {
+                        Flags = g_typeadjust (Flags | CF_PRIMARY,
+                                              CG_TypeOf (Expr2.Type) | CF_CONST);
+                    }
+                }
                 Gen->Func (Flags | CF_CONST, Expr2.IVal);
             }
 

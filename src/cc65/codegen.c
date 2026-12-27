@@ -1944,6 +1944,12 @@ void g_addeqind (unsigned flags, unsigned offs, unsigned long val)
             AddCodeLine ("clc");
             AddCodeLine ("adc (ptr1),y");
             AddCodeLine ("sta (ptr1),y");
+            if ((flags & (CF_UNSIGNED | CF_NOKEEP)) == 0) {
+                unsigned L = GetLocalLabel ();
+                AddCodeLine ("bpl %s", LocalLabelName (L));
+                AddCodeLine ("dex");
+                g_defcodelabel (L);
+            }
             break;
 
         case CF_INT:
@@ -2178,6 +2184,12 @@ void g_subeqind (unsigned flags, unsigned offs, unsigned long val)
             AddCodeLine ("sec");
             AddCodeLine ("sbc #$%02X", (unsigned char)val);
             AddCodeLine ("sta (ptr1),y");
+            if ((flags & (CF_UNSIGNED | CF_NOKEEP)) == 0) {
+                unsigned L = GetLocalLabel ();
+                AddCodeLine ("bpl %s", LocalLabelName (L));
+                AddCodeLine ("dex");
+                g_defcodelabel (L);
+            }
             break;
 
         case CF_INT:

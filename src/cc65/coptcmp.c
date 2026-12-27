@@ -550,7 +550,7 @@ unsigned OptCmp6 (CodeSeg* S)
 
 unsigned OptCmp7 (CodeSeg* S)
 /* Search for a sequence ldx/txa/branch and remove the txa if A is not
-** used later.
+** used later, no matter if the branch is taken or not.
 */
 {
     unsigned Changes = 0;
@@ -571,7 +571,7 @@ unsigned OptCmp7 (CodeSeg* S)
             !CE_HasLabel (L[0])                         &&
             (L[1]->Info & OF_FBRA) != 0                 &&
             !CE_HasLabel (L[1])                         &&
-            !RegAUsed (S, I+3)) {
+            !RegAUsed (S, I+2)) {
 
             /* Remove the txa */
             CS_DelEntry (S, I+1);

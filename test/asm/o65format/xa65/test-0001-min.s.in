@@ -1,0 +1,10 @@
+#XA65#        .fopt 0, XA65_FILENAME, 0
+#XA65#        .fopt 1, 4 ; OS type
+#XA65#
+#XA65#        .fopt 2, XA65_VERSION, 0 ; assembler
+#XA65#
+        .import IMPORTED
+
+        ldx #>(IMPORTED+$89AB)
+        ldy #<(IMPORTED+$89AB)
+        jmp IMPORTED

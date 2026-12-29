@@ -1,0 +1,5 @@
+#XA65#        .fopt 0, XA65_FILENAME, 0
+#XA65#        .fopt 1, 3 ; OS type
+#XA65#
+#XA65#        .fopt 2, XA65_VERSION, 0 ; assembler
+#XA65#

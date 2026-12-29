@@ -574,6 +574,10 @@ static int o65file_read_globals(file_t * o65_file)
                 o65_param.size_is_dword ? 8 : 4,
                 o65_param.globals[i].value);
 
+        if (o65_param.globals[i].segmentid == 0) {
+            o65error(ERRORLEVEL_ERROR, "Global %s is defined with 'undefined'; this is not allowed.", o65_param.globals[i].name);
+        }
+
         o65file_output_string("GLOBAL", o65_param.globals[i].name);
     }
 

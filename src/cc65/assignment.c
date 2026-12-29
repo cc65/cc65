@@ -316,6 +316,7 @@ static void OpAssignBitField (const GenDesc* Gen, ExprDesc* Expr, const char* Op
             */
             if (Gen->Flags & GEN_NOPUSH) {
                 RemoveCode (&PushPos);
+                Flags |= CF_PRIMARY;    /* Value is in register */
             }
 
             /* Special handling for add and sub - some sort of a hack, but short code */

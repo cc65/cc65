@@ -895,25 +895,29 @@ static ExprNode* FuncSizeOf (void)
             Scope = SymFindScope (ParentScope, &Name, SYM_FIND_EXISTING);
         }
 
-        /* If we did find a scope with the name, read the symbol defining the
-        ** size, otherwise search for a symbol entry with the name and scope.
-        */
-        if (Scope) {
-            /* Yep, it's a scope */
-            SizeSym = GetSizeOfScope (Scope);
+        /* A reference to a member may have created an empty scope. */
+        if (Scope && (Scope->Flags & ST_DEFINED)) {
+            SizeSym = FindSizeOfScope (Scope);
         } else {
             if (NoScope) {
                 Sym = SymFindAny (ParentScope, &Name);
             } else {
-                Sym = SymFind (ParentScope, &Name, SYM_FIND_EXISTING);
+                Sym = SymFind (ParentScope, &Name, SYM_CHECK_ONLY);
             }
 
-            /* If we found the symbol retrieve the size, otherwise complain */
-            if (Sym) {
-                SizeSym = GetSizeOfSymbol (Sym);
+            if (Sym && (SymIsDef (Sym) || SymIsImport (Sym))) {
+                SizeSym = FindSizeOfSymbol (Sym);
             } else {
-                Error ("Unknown symbol or scope: `%m%p%m%p'",
-                       &ScopeName, &Name);
+                /* Keep the lookup on the symbol list, but out of the name
+                ** table. Asking for a size must not hide an enclosing name
+                ** or change the result of .REFERENCED.
+                */
+                SizeSym = NewSymEntry (&Name, SF_SIZEOF |
+                                       (NoScope? SF_NONE : SF_FIXED));
+                SizeSym->Sym.Tab = ParentScope;
+                SB_Done (&ScopeName);
+                SB_Done (&Name);
+                return Symbol (SizeSym);
             }
         }
     }

@@ -2149,11 +2149,30 @@ either a string or an expression value.
   line of code switches segments (for example, in a macro), data placed in
   other segments does not count for the size.
 
-  Please note that a symbol or scope must exist before it can be used together
-  with <tt/.SIZEOF()/ (that may get relaxed later, but always will be true for
-  scopes). A scope has preference over a symbol with the same name; so, if the
-  last part of a name represents both a scope and a symbol, then the scope is
-  chosen over the symbol.
+  A visible scope takes precedence over a symbol of the same name. In
+  particular, <tt/.SIZEOF()/ of a procedure gives the size of the entire
+  procedure.
+
+  If an expression can be evaluated later, it may refer to the size of a
+  label, procedure or structure member defined later in the same assembly
+  file. An unqualified forward reference looks for a definition in its own
+  scope before searching the enclosing scopes. For example, the following
+  instruction loads 2 into Y.
+
+  <tscreen><verb>
+        ldy     #.sizeof(Table)
+        .proc   Table
+                .byte   10, 20
+        .endproc
+  </verb></tscreen>
+
+  Cheap local labels and scopes without a corresponding label must already
+  be defined. The size of an imported symbol is unavailable.
+
+  Where a constant is required immediately, such as the count for
+  <tt/.RES/, the size must already be known. A forward reference to the
+  size of a procedure in the same scope becomes constant at <tt/.ENDPROC/.
+  Other forward sizes are resolved at the end of assembly.
 
   After the following code:
 

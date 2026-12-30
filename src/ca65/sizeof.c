@@ -92,6 +92,50 @@ SymEntry* FindSizeOfSymbol (SymEntry* Sym)
 
 
 
+SymEntry* FindForwardSize (const SymEntry* S, int Final)
+/* Look up a deferred .SIZEOF reference. Return NULL if still unknown.
+** An explicit qualifier restricts the search to the selected scope.
+*/
+{
+    SymTable* Tab = S->Sym.Tab;
+    const StrBuf* Name = GetSymName (S);
+
+    while (Tab) {
+        SymEntry* Sym;
+        SymTable* Scope = SymFindScope (Tab, Name, SYM_FIND_EXISTING);
+
+        /* Only a completed procedure in this table is unambiguous
+        ** during assembly. A label can still gain a same-named scope,
+        ** and a later local definition can hide an enclosing symbol.
+        */
+        if (!Final) {
+            return Scope && Scope->Label && SymTabIsClosed (Scope)?
+                   FindSizeOfScope (Scope) : 0;
+        }
+
+        Sym = SymFind (Tab, Name, SYM_CHECK_ONLY);
+        /* A label followed by a scope of the same name is equivalent
+        ** to a procedure. A bare scope must already be defined.
+        */
+        if (Scope && (Scope->Flags & ST_DEFINED)) {
+            return Sym && (Sym->Flags & SF_LABEL)? FindSizeOfScope (Scope) : 0;
+        }
+        if (Sym && SymIsDef (Sym)) {
+            return FindSizeOfSymbol (Sym);
+        }
+
+        /* Never look past an import or outside an explicit scope. */
+        if ((S->Flags & SF_FIXED) ||
+            (Sym && (Sym->Flags & (SF_IMPORT | SF_GLOBAL | SF_FIXED)))) {
+            break;
+        }
+        Tab = Tab->Parent;
+    }
+    return 0;
+}
+
+
+
 SymEntry* GetSizeOfScope (SymTable* Scope)
 /* Get the size of a scope. The function returns the symbol table entry that
 ** encodes the size, and will create a new entry if it does not exist.

@@ -489,7 +489,14 @@ static void SymCheckUndefined (SymEntry* S)
     **     not set, it's an error.
     */
     SymEntry* Sym = 0;
-    if ((S->Flags & SF_FIXED) == 0) {
+    if (S->Flags & SF_SIZEOF) {
+        /* Sizes must be resolved here, even with .AUTOIMPORT enabled. */
+        Sym = FindForwardSize (S, 1);
+        if (Sym == 0 || !SymIsDef (Sym)) {
+            LIError (&S->RefLines, "Size of `%m%p' is unknown", GetSymName (S));
+            return;
+        }
+    } else if ((S->Flags & SF_FIXED) == 0) {
         SymTable* Tab = GetSymParentScope (S);
         while (Tab) {
             Sym = SymFind (Tab, GetStrBuf (S->Name), SYM_FIND_EXISTING | SYM_CHECK_ONLY);

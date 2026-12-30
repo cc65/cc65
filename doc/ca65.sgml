@@ -2149,11 +2149,21 @@ either a string or an expression value.
   line of code switches segments (for example, in a macro), data placed in
   other segments does not count for the size.
 
-  Please note that a symbol or scope must exist before it can be used together
-  with <tt/.SIZEOF()/ (that may get relaxed later, but always will be true for
-  scopes). A scope has preference over a symbol with the same name; so, if the
-  last part of a name represents both a scope and a symbol, then the scope is
-  chosen over the symbol.
+  A symbol may be defined later. Until its size is known,
+  <tt/.CONST(.SIZEOF(symbol))/ returns false. A directive that needs a
+  constant immediately, such as <tt/.RES/, still requires a known size.
+
+  <tscreen><verb>
+        ldy     #.sizeof(packet)        ; Loads 2
+        .proc   packet
+                .byte   $42, $43
+        .endproc
+  </verb></tscreen>
+
+  A scope takes precedence over a symbol with the same name. A scope
+  without a corresponding label must be defined before use. For an
+  imported symbol, the linker uses the size recorded in the export.
+  A missing size is an error. A recorded size of zero is valid.
 
   After the following code:
 

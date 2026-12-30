@@ -1496,6 +1496,14 @@ static void StudyExprInternal (ExprNode* Expr, ExprDesc* D)
             StudyBank (Expr, D);
             break;
 
+        case EXPR_SIZEOF:
+            if (GetSizeOfExpr (Expr, 0, &D->Val)) {
+                D->AddrSize = GetConstAddrSize (D->Val);
+            } else {
+                ED_Invalidate (D);
+            }
+            break;
+
         case EXPR_BYTE0:
             StudyByte0 (Expr, D);
             break;

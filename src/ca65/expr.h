@@ -150,6 +150,12 @@ ExprNode* CloneExpr (ExprNode* Expr);
 ** nodes, it will not resolve them.
 */
 
+int GetSizeOfExpr (const ExprNode* Expr, int Final, long* Size);
+/* Return true if a .SIZEOF expression has a known size. */
+
+void ResolveSizeOf (void);
+/* Resolve local .SIZEOF expressions after symbol resolution. */
+
 void WriteExpr (ExprNode* Expr);
 /* Write the given expression to the object file */
 

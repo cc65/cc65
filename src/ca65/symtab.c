@@ -622,6 +622,13 @@ void SymCheck (void)
         S = S->List;
     }
 
+    /* Resolve local .SIZEOF expressions after forward references have
+    ** been bound, before computing address sizes for exports.
+    */
+    if (ErrorCount == 0) {
+        ResolveSizeOf ();
+    }
+
     /* Second pass: Walk again through the symbols. Count exports and imports
     ** and set address sizes where this has not happened before. Ignore
     ** undefined's, since we handled them in the last pass, and ignore unused

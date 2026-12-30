@@ -85,6 +85,11 @@
 static ExprNode*        FreeExprNodes = 0;
 static unsigned         FreeNodeCount = 0;
 
+/* Local .SIZEOF operands must be resolved before their symbols are
+** expanded into address expressions in the object file.
+*/
+static Collection SizeOfExprs = STATIC_COLLECTION_INITIALIZER;
+
 
 
 /*****************************************************************************/
@@ -111,6 +116,10 @@ static ExprNode* NewExprNode (unsigned Op)
     N->Op = Op;
     N->Left = N->Right = 0;
     N->Obj = 0;
+    if (Op == EXPR_SIZEOF) {
+        N->V.IVal = CollCount (&SizeOfExprs);
+        CollAppend (&SizeOfExprs, N);
+    }
 
     return N;
 }
@@ -124,6 +133,9 @@ static void FreeExprNode (ExprNode* E)
         if (E->Op == EXPR_SYMBOL) {
             /* Remove the symbol reference */
             SymDelExprRef (E->V.Sym, E);
+        } else if (E->Op == EXPR_SIZEOF) {
+            /* Discarded expressions (e.g. .CONST) need no resolution. */
+            CollReplace (&SizeOfExprs, 0, E->V.IVal);
         }
         /* Place the symbol into the free nodes list if possible */
         if (FreeNodeCount < MAX_FREE_NODES) {
@@ -842,94 +854,65 @@ static ExprNode* FuncAddrSize (void)
 static ExprNode* FuncSizeOf (void)
 /* Handle the .SIZEOF function */
 {
-    StrBuf    ScopeName = STATIC_STRBUF_INITIALIZER;
     StrBuf    Name = STATIC_STRBUF_INITIALIZER;
-    SymTable* Scope;
-    SymEntry* Sym;
-    SymEntry* SizeSym;
+    StrBuf    ScopeName = STATIC_STRBUF_INITIALIZER;
+    SymEntry* Sym = 0;
+    SymEntry* SizeSym = 0;
+    ExprNode* Expr;
     long      Size;
-    int       NoScope;
 
-
-    /* Assume an error */
-    SizeSym = 0;
-
-    /* Check for a cheap local which needs special handling */
     if (CurTok.Tok == TOK_LOCAL_IDENT) {
-
-        /* Cheap local symbol */
-        Sym = SymFindLocal (SymLast, &CurTok.SVal, SYM_FIND_EXISTING);
-        if (Sym == 0) {
-            Error ("Unknown symbol or scope: `%m%p'", &CurTok.SVal);
-        } else {
-            SizeSym = GetSizeOfSymbol (Sym);
-        }
-
-        /* Remember and skip SVal, terminate ScopeName so it is empty */
-        SB_Copy (&Name, &CurTok.SVal);
-        NextTok ();
-        SB_Terminate (&ScopeName);
-
+        Sym = ParseAnySymName (SYM_ALLOC_NEW);
     } else {
-
-        /* Parse the scope and the name */
-        SymTable* ParentScope = ParseScopedIdent (&Name, &ScopeName);
-
-        /* Check if the parent scope is valid */
-        if (ParentScope == 0) {
-            /* No such scope */
-            SB_Done (&ScopeName);
-            SB_Done (&Name);
-            return GenLiteral0 ();
-        }
-
-        /* If ScopeName is empty, no explicit scope was specified. We have to
-        ** search upper scope levels in this case.
-        */
-        NoScope = SB_IsEmpty (&ScopeName);
-
-        /* First search for a scope with the given name */
-        if (NoScope) {
-            Scope = SymFindAnyScope (ParentScope, &Name);
-        } else {
-            Scope = SymFindScope (ParentScope, &Name, SYM_FIND_EXISTING);
-        }
-
-        /* If we did find a scope with the name, read the symbol defining the
-        ** size, otherwise search for a symbol entry with the name and scope.
-        */
-        if (Scope) {
-            /* Yep, it's a scope */
-            SizeSym = GetSizeOfScope (Scope);
-        } else {
-            if (NoScope) {
-                Sym = SymFindAny (ParentScope, &Name);
+        SymTable* Parent = ParseScopedIdent (&Name, &ScopeName);
+        if (Parent) {
+            int Unqualified = SB_IsEmpty (&ScopeName);
+            SymTable* Scope;
+            if (Unqualified) {
+                Scope = SymFindAnyScope (Parent, &Name);
             } else {
-                Sym = SymFind (ParentScope, &Name, SYM_FIND_EXISTING);
+                Scope = SymFindScope (Parent, &Name, SYM_FIND_EXISTING);
             }
 
-            /* If we found the symbol retrieve the size, otherwise complain */
-            if (Sym) {
-                SizeSym = GetSizeOfSymbol (Sym);
+            /* A defined scope takes precedence over a same-named symbol.
+            ** A reference to a member can also leave an empty scope.
+            */
+            if (Scope && (Scope->Flags & ST_DEFINED)) {
+                SizeSym = FindSizeOfScope (Scope);
+                Sym = Scope->Label;
+                if (!SizeSym && !Sym) {
+                    Error ("Size of `%m%p%m%p' is unknown", &ScopeName, &Name);
+                }
             } else {
-                Error ("Unknown symbol or scope: `%m%p%m%p'",
-                       &ScopeName, &Name);
+                if (Unqualified) {
+                    Sym = SymFindAny (Parent, &Name);
+                }
+                if (!Sym || !SymIsDef (Sym)) {
+                    Sym = SymFind (Parent, &Name, SYM_ALLOC_NEW);
+                }
             }
         }
+        SB_Done (&Name);
+        SB_Done (&ScopeName);
     }
 
-    /* Check if we have a size */
-    if (SizeSym == 0 || !SymIsConst (SizeSym, &Size)) {
-        Error ("Size of `%m%p%m%p' is unknown", &ScopeName, &Name);
-        Size = 0;
+    /* Capture a known size now, even if the scope is reopened later. */
+    if (!SizeSym && Sym) {
+        SizeSym = FindSizeOfSymbol (Sym);
+    }
+    if (SizeSym && SymIsConst (SizeSym, &Size)) {
+        return GenLiteralExpr (Size);
+    }
+    if (!Sym) {
+        return GenLiteral0 ();
     }
 
-    /* Free the string buffers */
-    SB_Done (&ScopeName);
-    SB_Done (&Name);
-
-    /* Return the size */
-    return GenLiteralExpr (Size);
+    /* Use an ordinary symbol reference so that normal forward reference
+    ** resolution applies to the operand, including imports.
+    */
+    Expr = NewExprNode (EXPR_SIZEOF);
+    Expr->Left = Symbol (Sym);
+    return Expr;
 }
 
 
@@ -2067,6 +2050,81 @@ ExprNode* CloneExpr (ExprNode* Expr)
 
 
 
+int GetSizeOfExpr (const ExprNode* Expr, int Final, long* Size)
+/* Store the size in Size and return true if it is known. Final is set
+** after all forward references have been resolved.
+*/
+{
+    SymEntry* Sym;
+    SymEntry* SizeSym;
+
+    /* A variable reference may have been replaced by a literal. */
+    if (Expr->Left->Op != EXPR_SYMBOL) {
+        return 0;
+    }
+    Sym = Expr->Left->V.Sym;
+    if (!SymIsDef (Sym)) {
+        return 0;
+    }
+
+    SizeSym = FindSizeOfSymbol (Sym);
+    if (!(Sym->Flags & SF_LOCAL)) {
+        SymTable* Scope = SymFindScope (Sym->Sym.Tab, GetSymName (Sym),
+                                        SYM_FIND_EXISTING);
+        /* A plain label may still acquire a same-named scope. Avoid
+        ** folding the same forward expression differently at each use.
+        */
+        if (!Final && (Sym->Flags & SF_LABEL) && (!Scope || !Scope->Label)) {
+            return 0;
+        }
+        if (Scope && (Scope->Flags & ST_DEFINED)) {
+            SizeSym = FindSizeOfScope (Scope);
+        }
+    }
+    return SizeSym && SymIsConst (SizeSym, Size);
+}
+
+
+
+void ResolveSizeOf (void)
+/* Resolve local sizes once all symbols and scopes have been defined.
+** Leave imported sizes as unary expressions for the linker.
+*/
+{
+    unsigned I;
+
+    for (I = 0; I < CollCount (&SizeOfExprs); ++I) {
+        ExprNode* Expr = CollAtUnchecked (&SizeOfExprs, I);
+        SymEntry* Sym;
+        long Size;
+
+        if (!Expr) {
+            continue;
+        }
+        if (Expr->Left->Op != EXPR_SYMBOL) {
+            /* A variable reference has been replaced by a literal. */
+            Error ("Expected a symbol with a size");
+            continue;
+        }
+        Sym = Expr->Left->V.Sym;
+        if (SymIsImport (Sym)) {
+            continue;
+        }
+        if (!GetSizeOfExpr (Expr, 1, &Size)) {
+            LIError (&Sym->RefLines, "Size of `%m%p' is unknown",
+                     GetSymName (Sym));
+            continue;
+        }
+
+        FreeExpr (Expr->Left);
+        Expr->Left = 0;
+        Expr->Op = EXPR_LITERAL;
+        Expr->V.IVal = Size;
+    }
+}
+
+
+
 void WriteExpr (ExprNode* Expr)
 /* Write the given expression to the object file */
 {
@@ -2147,7 +2205,10 @@ void ExprGuessedAddrSize (const ExprNode* Expr, unsigned char AddrSize)
             /* FALLTHROUGH */
 
         case EXPR_UNARYNODE:
-            ExprGuessedAddrSize (Expr->Left, AddrSize);
+            /* A size tells us nothing about the address of the operand. */
+            if (Expr->Op != EXPR_SIZEOF) {
+                ExprGuessedAddrSize (Expr->Left, AddrSize);
+            }
             break;
     }
 }

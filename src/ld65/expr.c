@@ -36,6 +36,7 @@
 /* common */
 #include "check.h"
 #include "exprdefs.h"
+#include "symdefs.h"
 #include "xmalloc.h"
 
 /* ld65 */
@@ -152,8 +153,12 @@ int IsConstExpr (ExprNode* Root)
 
         SegExprDesc D;
 
-        /* Special handling for the BANK pseudo function */
+        /* Some functions depend on attributes of their operand. */
         switch (Root->Op) {
+
+            case EXPR_SIZEOF:
+                /* The size is independent of the export's address. */
+                return !IsUnresolvedExport (GetExprExport (Root->Left));
 
             case EXPR_BANK:
                 /* Get segment references for the expression */
@@ -399,6 +404,13 @@ long GetExprVal (ExprNode* Expr)
         case EXPR_BOOLNOT:
             return !GetExprVal (Expr->Left);
 
+        case EXPR_SIZEOF:
+            E = GetExprExport (Expr->Left);
+            if (!SYM_HAS_SIZE (E->Type)) {
+                Error ("Size of `%s' is unknown", GetString (E->Name));
+            }
+            return E->Size;
+
         case EXPR_BANK:
             GetSegExprVal (Expr->Left, &D);
             if (D.TooComplex) {
@@ -471,6 +483,10 @@ static void GetSegExprValInternal (ExprNode* Expr, SegExprDesc* D, int Sign)
 
         case EXPR_LITERAL:
             D->Val += (Sign * Expr->V.IVal);
+            break;
+
+        case EXPR_SIZEOF:
+            D->Val += (Sign * GetExprVal (Expr));
             break;
 
         case EXPR_SYMBOL:
@@ -667,6 +683,10 @@ ExprNode* ReadExpr (FILE* F, ObjData* O)
         /* Not a leaf node */
         Expr->Left = ReadExpr (F, O);
         Expr->Right = ReadExpr (F, O);
+        if (Op == EXPR_SIZEOF &&
+            (!Expr->Left || Expr->Left->Op != EXPR_SYMBOL || Expr->Right)) {
+            Error ("Invalid .SIZEOF operand in object file");
+        }
 
     }
 

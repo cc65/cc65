@@ -186,6 +186,10 @@ static void InternalDumpExpr (const ExprNode* Expr, const ExprNode* (*ResolveSym
             printf (" BANK");
             break;
 
+        case EXPR_SIZEOF:
+            printf (" SIZEOF");
+            break;
+
         case EXPR_BYTE0:
             printf (" BYTE0");
             break;

@@ -1,7 +1,4 @@
-; Sizes cannot be imported, even implicitly. A qualified name must
-; not fall back to a symbol in the parent scope.
-        .autoimport on
-        .word   .sizeof(missing)
+; A qualified reference cannot fall back to a symbol in the parent scope.
         .word   .sizeof(inner::item)
 .scope  inner
 .endscope

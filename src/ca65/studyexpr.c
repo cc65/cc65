@@ -45,7 +45,6 @@
 #include "error.h"
 #include "expr.h"
 #include "segment.h"
-#include "sizeof.h"
 #include "studyexpr.h"
 #include "symtab.h"
 #include "ulabel.h"
@@ -584,17 +583,6 @@ static void StudySymbol (ExprNode* Expr, ExprDesc* D)
 {
     /* Get the symbol from the expression */
     SymEntry* Sym = Expr->V.Sym;
-
-    /* A procedure size can become constant before the final symbol check.
-    ** Never infer the size's addressing mode from the label's address.
-    */
-    if (Sym->Flags & SF_SIZEOF) {
-        Sym = FindForwardSize (Sym, 0);
-        if (Sym == 0) {
-            ED_Invalidate (D);
-            return;
-        }
-    }
 
     /* If the symbol is defined somewhere, it has an expression associated.
     ** In this case, just study the expression associated with the symbol,
@@ -1506,6 +1494,14 @@ static void StudyExprInternal (ExprNode* Expr, ExprDesc* D)
 
         case EXPR_BANK:
             StudyBank (Expr, D);
+            break;
+
+        case EXPR_SIZEOF:
+            if (GetSizeOfExpr (Expr, 0, &D->Val)) {
+                D->AddrSize = GetConstAddrSize (D->Val);
+            } else {
+                ED_Invalidate (D);
+            }
             break;
 
         case EXPR_BYTE0:

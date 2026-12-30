@@ -353,6 +353,10 @@ static void O65ParseExpr (ExprNode* Expr, ExprDesc* D, int Sign)
             D->Val += (Sign * Expr->V.IVal);
             break;
 
+        case EXPR_SIZEOF:
+            D->Val += (Sign * GetExprVal (Expr));
+            break;
+
         case EXPR_SYMBOL:
             /* Get the referenced Export */
             E = GetExprExport (Expr);

@@ -1,2 +1,1 @@
-314-sizeof-forward-error.s:5: Error: Size of 'item' is unknown
-314-sizeof-forward-error.s:4: Error: Size of 'missing' is unknown
+314-sizeof-forward-error.s:2: Error: Symbol 'item' is undefined

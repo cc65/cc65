@@ -75,9 +75,6 @@ struct SymEntry* FindSizeOfSymbol (struct SymEntry* Sym);
 ** entry that encodes the size of the symbol or NULL if there is no such entry.
 */
 
-struct SymEntry* FindForwardSize (const struct SymEntry* S, int Final);
-/* Look up a deferred .SIZEOF reference. Return NULL if still unknown. */
-
 struct SymEntry* GetSizeOfScope (struct SymTable* Scope);
 /* Get the size of a scope. The function returns the symbol table entry that
 ** encodes the size, and will create a new entry if it does not exist.

@@ -53,6 +53,53 @@ int main (void)
     CHECK (sc, -100, %= 3L, -1);
     CHECK (u, 65535u, /= 10, 6553);
 
+    /* Bitwise operators, with constants inside and outside of the range of the lhs */
+    CHECK (uc, 0x5A, |= 0x81, 0xDB);
+    CHECK (uc, 0x5A, |= 0x1200, 0x5A);
+    CHECK (uc, 0x5A, |= -256, 0x5A);
+    CHECK (uc, 0x5A, &= 0xFF0F, 0x0A);
+    CHECK (uc, 0x5A, &= 0x100, 0);
+    CHECK (uc, 0x5A, &= -2L, 0x5A);
+    CHECK (uc, 0x5A, ^= 0x1FF, 0xA5);
+    CHECK (uc, 0x5A, ^= -1, 0xA5);
+    CHECK (sc, 0x5A, |= 0x80, -38);
+    CHECK (sc, -1, &= 0x17F, 127);
+    CHECK (sc, -1, &= 0x80u, -128);
+    CHECK (sc, 0x5A, ^= 0xFFFFu, -91);
+    CHECK (sc, -128, ^= 0x10080L, 0);
+    CHECK (i, 0x1234, |= 0x8000u, -28108);
+    CHECK (i, 0x1234, |= 0x10001L, 0x1235);
+    CHECK (i, -1, &= 0x100FFL, 0xFF);
+    CHECK (i, -1, &= 0xFF00u, -256);
+    CHECK (i, 0x1234, ^= -1L, -4661);
+    CHECK (u, 0x1234, |= -256, 0xFF34u);
+    CHECK (u, 0xFFFFu, &= 0x1FF00L, 0xFF00u);
+    CHECK (u, 0x1234, ^= 0xFFFFFFFFUL, 0xEDCBu);
+    CHECK (l, 0x12345678L, |= -256, -136);
+    CHECK (l, 0x12345678L, |= 0xFF00u, 0x1234FF78L);
+    CHECK (l, 0x12345678L, &= -256, 0x12345600L);
+    CHECK (l, 0x12345678L, &= 0xFF00u, 0x5600L);
+    CHECK (l, 0x12345678L, ^= -1, -305419897L);
+    CHECK (l, 0x12345678L, ^= 0xFFFFu, 0x1234A987L);
+
+    /* Shifts have the type of the lhs, whatever the type of the constant is */
+    CHECK (uc, 0x81, <<= 1, 2);
+    CHECK (uc, 0x81, <<= 7L, 0x80);
+    CHECK (uc, 0x81, >>= 1, 0x40);
+    CHECK (uc, 0x81, >>= 7UL, 1);
+    CHECK (sc, 0x41, <<= 1, -126);
+    CHECK (sc, -127, >>= 1, -64);
+    CHECK (sc, -127, >>= 7u, -1);
+    CHECK (i, 0x4001, <<= 1, -32766);
+    CHECK (i, -32767, >>= 1u, -16384);
+    CHECK (i, -32767, >>= 15UL, -1);
+    CHECK (u, 0x8001u, <<= 8, 0x100);
+    CHECK (u, 0x8001u, >>= 1L, 0x4000);
+    CHECK (u, 0x8001u, >>= 15, 1);
+    CHECK (l, 0x10001L, <<= 15, -2147450880L);
+    CHECK (l, -65536L, >>= 8u, -256);
+    CHECK (l, -65536L, >>= 31, -1);
+
     printf ("failures: %d\n", failures);
     return failures;
 }

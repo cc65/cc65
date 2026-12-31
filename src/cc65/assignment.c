@@ -573,10 +573,11 @@ static void OpAssignArithmetic (const GenDesc* Gen, ExprDesc* Expr, const char* 
                     }
                 }
 
-                /* The result of a shift has the type of the lhs. For all other
-                ** operators do the usual arithmetic conversions.
+                /* Multiplication and division need the usual arithmetic conversions.
+                ** Shifts have the type of the lhs, and for the bitwise operators
+                ** only the low bits matter, so these can run at the lhs width.
                 */
-                if (Gen->Func != g_asl && Gen->Func != g_asr) {
+                if (Gen->Func == g_mul || Gen->Func == g_div || Gen->Func == g_mod) {
                     Flags = g_typeadjust (Flags, CG_TypeOf (Expr2.Type) | CF_CONST);
                 }
                 Gen->Func (Flags | CF_CONST, Expr2.IVal);

@@ -223,7 +223,7 @@ static int SearchPathBin(const char* bin, char* buf, size_t buflen)
         }
         if (*p == ':') {
             p++;
-        } else if (!p) {
+        } else if (!*p) {
             break;
         }
     }
@@ -241,7 +241,8 @@ static char* GetProgPath(char* pathbuf, char* a0)
 **
 ** argument "pathbuf" is a work buffer of size PATH_MAX,
 ** "a0" the original argv[0].
-** returns pathbuf with the full path of the binary.
+** returns pathbuf with the full path of the binary, or an empty string in
+** pathbuf if the binary could not be found.
 */
 {
     char tmp[PATH_MAX];
@@ -249,13 +250,19 @@ static char* GetProgPath(char* pathbuf, char* a0)
     if (!strchr(a0, '/')) {
         /* path doesn't contain directory separator, so it was looked up
            via PATH environment variable */
-        SearchPathBin (a0, tmp, PATH_MAX);
+        if (!SearchPathBin (a0, tmp, PATH_MAX)) {
+            /* argv[0] is set by the caller and need not name a program that
+               is in PATH */
+            pathbuf[0] = '\0';
+            return pathbuf;
+        }
         a0 = tmp;
     }
 
-    /* realpath returns the work buffer passed to it, so checking the
-       return value is superfluous. gcc11 warns anyway. */
-    if (realpath (a0, pathbuf)) {}
+    /* The contents of the work buffer are undefined if realpath fails */
+    if (realpath (a0, pathbuf) == 0) {
+        pathbuf[0] = '\0';
+    }
 
     return pathbuf;
 }

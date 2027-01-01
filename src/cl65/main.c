@@ -213,15 +213,41 @@ static char* CmdAllocArg (const char* Arg, unsigned Len)
 ** two arguments, "hi" and "there". If the intent was to have the new process
 ** open a file named "hi there", the process would fail. You can avoid this by
 ** quoting the string: "\"hi there\"".
+**
+** The new process also removes double quotes, unless they are escaped with a
+** backslash. Backslashes are literal, unless they are followed by a double
+** quote; then each of them must be doubled.
 */
 #if defined(_WIN32)
-    /* Quote argument if it contains space(s) */
-    if (memchr (Arg, ' ', Len)) {
-        Alloc = xmalloc (Len + 3);
-        Alloc[0] = '"';
-        memcpy (Alloc + 1, Arg, Len);
-        Alloc[Len + 1] = '"';
-        Alloc[Len + 2] = '\0';
+    /* Quote argument if it contains whitespace or double quotes */
+    if (memchr (Arg, ' ', Len) || memchr (Arg, '\t', Len) ||
+        memchr (Arg, '"', Len)) {
+        unsigned I;
+        unsigned Backslashes = 0;
+        char*    P;
+
+        /* In the worst case, each character needs a backslash */
+        Alloc = xmalloc (Len * 2 + 3);
+        P = Alloc;
+        *P++ = '"';
+        for (I = 0; I < Len; ++I) {
+            if (Arg[I] == '\\') {
+                ++Backslashes;
+            } else {
+                if (Arg[I] == '"') {
+                    /* Double the preceding backslashes and escape the quote */
+                    memset (P, '\\', Backslashes + 1);
+                    P += Backslashes + 1;
+                }
+                Backslashes = 0;
+            }
+            *P++ = Arg[I];
+        }
+        /* Double trailing backslashes, they precede the closing quote */
+        memset (P, '\\', Backslashes);
+        P += Backslashes;
+        *P++ = '"';
+        *P = '\0';
     } else
 #endif
     {

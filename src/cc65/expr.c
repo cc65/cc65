@@ -1551,12 +1551,12 @@ static void StructRef (ExprDesc* Expr)
         }
 
         /* Generate a shift to get the field in the proper position in the
-        ** primary. For bit fields, mask the value.
+        ** primary. For bit fields, mask the value, unless they share bytes
+        ** with other fields: LoadExpr() will extract the bits of these.
         */
         BitOffs = Field.V.Offs * CHAR_BITS;
-        if (SymIsBitField (&Field)) {
-            BitOffs += Field.Type->A.B.Offs;
-            g_asr (Flags, BitOffs);
+        g_asr (Flags, BitOffs);
+        if (SymIsBitField (&Field) && !IsTypeFragBitField (Field.Type)) {
             /* Mask the value. This is unnecessary if the shift executed above
             ** moved only zeroes into the value.
             */
@@ -1564,8 +1564,6 @@ static void StructRef (ExprDesc* Expr)
                 g_and (CF_INT | CF_UNSIGNED | CF_CONST,
                        (0x0001U << Field.Type->A.B.Width) - 1U);
             }
-        } else {
-            g_asr (Flags, BitOffs);
         }
 
         /* Use the new type */
@@ -3977,6 +3975,11 @@ static void hieQuest (ExprDesc* Expr)
             /* Load it into the primary */
             LoadExpr (CF_NONE, &Expr2);
 
+            /* The load has extracted a bit-field, don't do it again */
+            if (IsTypeBitField (Expr2.Type)) {
+                Expr2.Type = IntPromotion (Expr2.Type);
+            }
+
             /* Append deferred inc/dec at sequence point */
             DoDeferred (SQP_KEEP_EXPR, &Expr2);
 
@@ -4023,6 +4026,11 @@ static void hieQuest (ExprDesc* Expr)
             (!ConstantCond || !ED_IsConst (&Expr3))) {
             /* Load it into the primary */
             LoadExpr (CF_NONE, &Expr3);
+
+            /* The load has extracted a bit-field, don't do it again */
+            if (IsTypeBitField (Expr3.Type)) {
+                Expr3.Type = IntPromotion (Expr3.Type);
+            }
 
             /* Append deferred inc/dec at sequence point */
             DoDeferred (SQP_KEEP_EXPR, &Expr3);

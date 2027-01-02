@@ -61,6 +61,7 @@ static void DoConversion (ExprDesc* Expr, const Type* NewType, int Explicit)
     const Type* OldType;
     unsigned    OldBits;
     unsigned    NewBits;
+    int         NeedExtract = 0;
 
 
     /* Remember the old type */
@@ -85,6 +86,12 @@ static void DoConversion (ExprDesc* Expr, const Type* NewType, int Explicit)
     */
     if (IsTypeBitField (OldType)) {
         OldBits = OldType->A.B.Width;
+
+        /* If the bit-field doesn't start at bit 0, its bits are not in place
+        ** until LoadExpr() has extracted them. This needs the bit-field type,
+        ** so it must be done before the type is replaced.
+        */
+        NeedExtract = (OldType->A.B.Offs != 0);
     } else {
         OldBits = CheckedSizeOf (OldType) * CHAR_BITS;
     }
@@ -105,8 +112,9 @@ static void DoConversion (ExprDesc* Expr, const Type* NewType, int Explicit)
         ** what we support.
         ** If both sizes are equal, do also leave the value alone.
         ** If the new size is larger, we must convert the value.
+        ** A bit-field that must be extracted is always loaded.
         */
-        if (NewBits > OldBits) {
+        if (NewBits > OldBits || NeedExtract) {
             /* Load the value into the primary */
             LoadExpr (CF_NONE, Expr);
 
@@ -170,9 +178,10 @@ static void DoConversion (ExprDesc* Expr, const Type* NewType, int Explicit)
 
         /* The value is not a constant. If the sizes of the types are
         ** not equal, add conversion code. Be sure to convert chars
-        ** correctly.
+        ** correctly. The value of an assignment to a bit-field is still the
+        ** whole storage unit, so it may have to be extracted as well.
         */
-        if (OldBits != NewBits) {
+        if (OldBits != NewBits || NeedExtract) {
 
             /* Load the value into the primary */
             LoadExpr (CF_NONE, Expr);
